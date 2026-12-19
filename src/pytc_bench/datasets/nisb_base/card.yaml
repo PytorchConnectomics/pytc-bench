@@ -1,0 +1,30 @@
+# torch-em torch_em/data/datasets/electron_microscopy/nisb.py (ZYX, seeds, DOI, S3)
+# PyTC tutorials/neuron_nisb/{README.md,dataset.yaml} (base, tuning, NERL)
+# S3 endpoint https://s3.nexus.mpcdf.mpg.de:443, bucket nisb, prefix base/
+id: nisb_base
+version: 1
+status: draft
+title: NISB base
+license: 'FILL:'
+citation: https://doi.org/10.17617/1.r2mm-1h33
+voxel_size_nm: {z: 20, y: 9, x: 9}
+sources:
+  - {name: 'FILL:', url: 'FILL:', sha256: 'FILL:', size: 'FILL:'}
+prepare: null
+volumes:
+  seed100:
+    fields:
+      image: &image {file: image.h5, shape: 'FILL:', dtype: 'FILL:', array_sha256: 'FILL:'}
+      skeleton: {file: skeleton.h5, shape: 'FILL:', dtype: 'FILL:', array_sha256: 'FILL:'}
+  seed101:
+    fields: {image: *image}
+splits:
+  val: {role: tune, volumes: [seed100]}
+  test: {role: heldout, volumes: [seed101]}
+eval:
+  metrics: [nerl]
+  regions:
+    full: {zyx_slice: null, source: 'FILL:'}
+  default_region: full
+  ignore_label: 'FILL:'
+heldout: null

@@ -1,0 +1,398 @@
+"""Typed card schema and discovery. All dimensions and bounds are in ZYX order."""
+
+from __future__ import annotations
+
+import math
+import os
+import re
+from dataclasses import dataclass
+from pathlib import Path
+from urllib.parse import urlsplit
+
+import numpy as np
+import yaml
+
+from .errors import CardError, PolicyError
+
+
+@dataclass(frozen=True)
+class Source:
+    name: str
+    url: str
+    sha256: str
+    size: int | str
+    hf: dict[str, str] | None = None
+
+
+@dataclass(frozen=True)
+class Field:
+    file: str
+    shape: list[int] | str
+    dtype: str
+    array_sha256: str
+
+
+@dataclass(frozen=True)
+class Volume:
+    fields: dict[str, Field]
+    voxel_size_nm: dict[str, float | str] | None = None
+
+
+@dataclass(frozen=True)
+class Split:
+    role: str
+    volumes: list[str]
+
+
+@dataclass(frozen=True)
+class Region:
+    zyx_slice: list[list[int]] | None
+    source: str
+
+    def slices(self) -> tuple[slice, ...]:
+        if self.zyx_slice is None:
+            return (slice(None),) * 3
+        return tuple(slice(start, stop) for start, stop in self.zyx_slice)
+
+
+@dataclass(frozen=True)
+class Evaluation:
+    metrics: list[str]
+    regions: dict[str, Region]
+    default_region: str
+    ignore_label: int | str
+
+
+@dataclass(frozen=True)
+class Submission:
+    file: str
+    key: str
+    shape: list[int]
+    dtype_kind: str
+
+
+@dataclass(frozen=True)
+class Heldout:
+    evaluator: str
+    submission: Submission
+
+
+@dataclass(frozen=True)
+class Card:
+    id: str
+    version: int
+    status: str
+    title: str
+    license: str
+    citation: str
+    voxel_size_nm: dict[str, float | str]
+    sources: list[Source]
+    prepare: str | None
+    volumes: dict[str, Volume]
+    splits: dict[str, Split]
+    eval: Evaluation
+    heldout: Heldout | None
+
+    def require_ready(self) -> None:
+        if self.status != "ready":
+            raise PolicyError(f"{self.id} is a draft")
+
+
+def _check(condition, path, message):
+    if not condition:
+        raise CardError(path, message)
+
+
+def _keys(obj, path, required, optional=()):
+    _check(isinstance(obj, dict), path, "expected a mapping")
+    for key in required:
+        _check(key in obj, f"{path}.{key}", "missing key")
+    for key in obj:
+        _check(key in required or key in optional, f"{path}.{key}", "unknown key")
+
+
+def _text(value, path):
+    _check(isinstance(value, str) and value.strip(), path, "expected a nonempty string")
+
+
+def _name(value, path):
+    _text(value, path)
+    _check(re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*", value), path, "invalid name")
+
+
+def _named_items(obj, path):
+    _check(isinstance(obj, dict) and obj, path, "expected a nonempty mapping")
+    for name, item in obj.items():
+        _name(name, f"{path}.{name}")
+        yield name, item
+
+
+def _no_placeholders(obj, path):
+    if isinstance(obj, dict):
+        for key, value in obj.items():
+            _no_placeholders(key, f"{path}.{key}")
+            _no_placeholders(value, f"{path}.{key}")
+    elif isinstance(obj, list):
+        for i, value in enumerate(obj):
+            _no_placeholders(value, f"{path}.{i}")
+    elif isinstance(obj, str):
+        _check("FILL:" not in obj, path, "FILL: is only valid on draft cards")
+
+
+def _voxel_size(obj, path):
+    _keys(obj, path, ("z", "y", "x"))
+    for axis, value in obj.items():
+        _check(
+            value == "FILL:" or (type(value) in (float, int) and 0 < value < math.inf),
+            f"{path}.{axis}",
+            "expected a positive size in nm",
+        )
+
+
+def _shape(value, path):
+    _check(
+        isinstance(value, list)
+        and len(value) == 3
+        and all(type(n) is int and n > 0 for n in value),
+        path,
+        "expected positive ZYX shape",
+    )
+
+
+def _digest(value, path):
+    _check(
+        value == "FILL:" or (isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value)),
+        path,
+        "expected SHA-256",
+    )
+
+
+def _source(obj, path):
+    _keys(obj, path, ("name", "url", "sha256", "size"), ("hf",))
+    if obj["name"] != "FILL:":
+        _name(obj["name"], f"{path}.name")
+    _digest(obj["sha256"], f"{path}.sha256")
+    size = obj["size"]
+    _check(size == "FILL:" or (type(size) is int and size >= 0), f"{path}.size", "invalid size")
+    url = obj["url"]
+    _text(url, f"{path}.url")
+    try:
+        parts = urlsplit(url)
+    except ValueError as exc:
+        raise CardError(f"{path}.url", str(exc)) from exc
+    if url != "FILL:":
+        _check(
+            parts.scheme == "file" or (parts.scheme in ("https", "http") and parts.hostname),
+            f"{path}.url",
+            "expected HTTP(S) or file URL",
+        )
+        _check(
+            not re.search(r"/resolve/(?![0-9a-f]{40}/)", url),
+            f"{path}.url",
+            "resolve URLs must have a pinned revision",
+        )
+    if (parts.hostname or "").rstrip(".") == "huggingface.co":
+        _check(obj.get("hf") is not None, f"{path}.hf", "required for Hugging Face")
+    if obj.get("hf") is not None:
+        hf = obj["hf"]
+        _keys(hf, f"{path}.hf", ("repo", "repo_type", "revision", "path"))
+        for key in hf:
+            _text(hf[key], f"{path}.hf.{key}")
+        _check(hf["repo_type"] in ("model", "dataset"), f"{path}.hf.repo_type", "invalid type")
+        revision = hf["revision"]
+        if url != "FILL:" or revision != "FILL:":
+            _check(re.fullmatch("[0-9a-f]{40}", revision), f"{path}.hf.revision", "invalid commit")
+            _check(f"/resolve/{revision}/" in parts.path, f"{path}.url", "revision mismatch")
+    return Source(**obj)
+
+
+def _volume(obj, path):
+    _keys(obj, path, ("fields",), ("voxel_size_nm",))
+    if obj.get("voxel_size_nm") is not None:
+        _voxel_size(obj["voxel_size_nm"], f"{path}.voxel_size_nm")
+    fields = {}
+    for name, field in _named_items(obj["fields"], f"{path}.fields"):
+        p = f"{path}.fields.{name}"
+        _check(name in ("image", "label", "mask", "skeleton"), p, "unknown field")
+        _keys(field, p, ("file", "shape", "dtype", "array_sha256"))
+        _check(field["file"] == f"{name}.h5", f"{p}.file", f"expected {name}.h5")
+        if field["shape"] != "FILL:":
+            _shape(field["shape"], f"{p}.shape")
+        dtype = field["dtype"]
+        _text(dtype, f"{p}.dtype")
+        if dtype != "FILL:":
+            try:
+                _check(np.dtype(dtype).kind in "biuf", f"{p}.dtype", "expected numeric dtype")
+            except (TypeError, ValueError) as exc:
+                raise CardError(f"{p}.dtype", "invalid dtype") from exc
+        _digest(field["array_sha256"], f"{p}.array_sha256")
+        fields[name] = Field(**field)
+    return Volume(fields, obj.get("voxel_size_nm"))
+
+
+def _evaluation(obj):
+    _keys(obj, "eval", ("metrics", "regions", "default_region", "ignore_label"))
+    metrics = obj["metrics"]
+    _check(
+        isinstance(metrics, list) and metrics and all(m in ("arand", "nerl") for m in metrics),
+        "eval.metrics",
+        "expected arand or nerl",
+    )
+    regions = {}
+    for name, region in _named_items(obj["regions"], "eval.regions"):
+        path = f"eval.regions.{name}"
+        _keys(region, path, ("zyx_slice", "source"))
+        _text(region["source"], f"{path}.source")
+        bounds = region["zyx_slice"]
+        if bounds is not None:
+            _check(
+                isinstance(bounds, list) and len(bounds) == 3, f"{path}.zyx_slice", "expected ZYX"
+            )
+            for i, pair in enumerate(bounds):
+                _check(
+                    isinstance(pair, list)
+                    and len(pair) == 2
+                    and all(type(v) is int for v in pair)
+                    and 0 <= pair[0] < pair[1],
+                    f"{path}.zyx_slice.{i}",
+                    "invalid bounds",
+                )
+        regions[name] = Region(**region)
+    default = obj["default_region"]
+    _check(isinstance(default, str) and default in regions, "eval.default_region", "unknown region")
+    ignore = obj["ignore_label"]
+    _check(type(ignore) is int or ignore == "FILL:", "eval.ignore_label", "expected an integer")
+    return Evaluation(metrics, regions, default, ignore)
+
+
+def _heldout(obj):
+    if obj is None:
+        return None
+    _keys(obj, "heldout", ("evaluator", "submission"))
+    _text(obj["evaluator"], "heldout.evaluator")
+    sub = obj["submission"]
+    _keys(sub, "heldout.submission", ("file", "key", "shape", "dtype_kind"))
+    _name(sub["file"], "heldout.submission.file")
+    _text(sub["key"], "heldout.submission.key")
+    _shape(sub["shape"], "heldout.submission.shape")
+    _check(sub["dtype_kind"] == "integer", "heldout.submission.dtype_kind", "expected integer")
+    return Heldout(obj["evaluator"], Submission(**sub))
+
+
+def validate_card(raw: dict) -> Card:
+    _keys(
+        raw,
+        "card",
+        (
+            "id",
+            "version",
+            "status",
+            "title",
+            "license",
+            "citation",
+            "voxel_size_nm",
+            "sources",
+            "prepare",
+            "volumes",
+            "splits",
+            "eval",
+        ),
+        ("heldout",),
+    )
+    _check(raw["status"] in ("ready", "draft"), "status", "expected ready or draft")
+    if raw["status"] == "ready":
+        _no_placeholders(raw, "card")
+    _name(raw["id"], "id")
+    _check(type(raw["version"]) is int and raw["version"] >= 1, "version", "expected integer >= 1")
+    for key in ("title", "license", "citation"):
+        _text(raw[key], key)
+    _voxel_size(raw["voxel_size_nm"], "voxel_size_nm")
+    _check(isinstance(raw["sources"], list) and raw["sources"], "sources", "expected sources")
+    sources = [_source(obj, f"sources.{i}") for i, obj in enumerate(raw["sources"])]
+    _check(len({s.name for s in sources}) == len(sources), "sources", "duplicate name")
+    prepare = raw["prepare"]
+    if prepare is not None:
+        _text(prepare, "prepare")
+        _check(
+            "." in prepare and all(s.isidentifier() for s in prepare.split(".")),
+            "prepare",
+            "expected a dotted callable",
+        )
+
+    volumes = {
+        name: _volume(obj, f"volumes.{name}")
+        for name, obj in _named_items(raw["volumes"], "volumes")
+    }
+    splits = {}
+    for name, obj in _named_items(raw["splits"], "splits"):
+        path = f"splits.{name}"
+        _keys(obj, path, ("role", "volumes"))
+        _check(obj["role"] in ("train", "tune", "heldout"), f"{path}.role", "invalid role")
+        refs = obj["volumes"]
+        _check(isinstance(refs, list) and refs, f"{path}.volumes", "expected volume names")
+        for i, ref in enumerate(refs):
+            _check(isinstance(ref, str) and ref in volumes, f"{path}.volumes.{i}", "unknown volume")
+            if obj["role"] == "heldout":
+                _check(
+                    not {"label", "skeleton"}.intersection(volumes[ref].fields),
+                    f"volumes.{ref}.fields",
+                    "heldout volumes cannot contain labels or skeletons",
+                )
+        splits[name] = Split(**obj)
+    evaluation = _evaluation(raw["eval"])
+    heldout = _heldout(raw.get("heldout"))
+    _check_region_bounds(evaluation, volumes, heldout)
+    return Card(
+        **{
+            **raw,
+            "sources": sources,
+            "volumes": volumes,
+            "splits": splits,
+            "eval": evaluation,
+            "heldout": heldout,
+        }
+    )
+
+
+def _check_region_bounds(evaluation, volumes, heldout):
+    """Every fixed region must fit inside every known volume and submission shape."""
+    shapes = [
+        (f"volumes.{v}.fields.{f}.shape", spec.shape)
+        for v, vol in volumes.items()
+        for f, spec in vol.fields.items()
+        if isinstance(spec.shape, list) and f in ("image", "label", "mask")
+    ]
+    if heldout is not None:
+        shapes.append(("heldout.submission.shape", heldout.submission.shape))
+    for name, region in evaluation.regions.items():
+        if region.zyx_slice is None:
+            continue
+        for where, shape in shapes:
+            _check(
+                all(stop <= n for (_, stop), n in zip(region.zyx_slice, shape)),
+                f"eval.regions.{name}.zyx_slice",
+                f"exceeds {where} {shape}",
+            )
+
+
+def discover_cards() -> dict[str, Card]:
+    roots = [Path(__file__).parent / "datasets"]
+    roots.extend(Path(p) for p in os.getenv("PYTC_BENCH_CARDS", "").split(os.pathsep) if p)
+    cards = {}
+    for root in roots:
+        for path in sorted(root.glob("*/card.yaml")):
+            try:
+                card = validate_card(yaml.safe_load(path.read_text(encoding="utf-8")))
+            except yaml.YAMLError as exc:
+                raise CardError(str(path), str(exc)) from exc
+            _check(card.id not in cards, str(path), f"duplicate id {card.id}")
+            _check(card.id == path.parent.name, str(path), "id must match directory")
+            cards[card.id] = card
+    return cards
+
+
+def get_card(dataset: str) -> Card:
+    cards = discover_cards()
+    if dataset not in cards:
+        raise CardError("id", f"unknown dataset {dataset!r}")
+    return cards[dataset]

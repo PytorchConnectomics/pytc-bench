@@ -1,0 +1,24 @@
+# PyTC tutorials/neuron_j0126/{README.md,params.yaml} (FFN mip 0 ZYX, test skeletons)
+id: zebrafinch
+version: 1
+status: draft
+title: Zebrafinch j0126
+license: 'FILL:'
+citation: 'FILL:'
+voxel_size_nm: {z: 20, y: 9, x: 9}
+sources:
+  - {name: 'FILL:', url: 'FILL:', sha256: 'FILL:', size: 'FILL:'}
+prepare: null
+volumes:
+  j0126:
+    fields:
+      image: {file: image.h5, shape: 'FILL:', dtype: 'FILL:', array_sha256: 'FILL:'}
+splits:
+  test: {role: heldout, volumes: [j0126]}
+eval:
+  metrics: [nerl]
+  regions:
+    full: {zyx_slice: null, source: 'FILL:'}
+  default_region: full
+  ignore_label: 'FILL:'
+heldout: null

@@ -1,0 +1,43 @@
+# torch-em torch_em/data/datasets/electron_microscopy/emneuron.py (archives, paper)
+# PyTC scripts/prepare_emneuron.py and tutorials/neuron_segneuron/dataset.yaml
+# Resolutions vary by source (6–9 nm XY, 8–50 nm Z). Verify each volume.
+id: emneuron
+version: 1
+status: draft
+title: EMNeuron (SegNeuron)
+license: 'FILL:'
+citation: https://papers.miccai.org/miccai-2024/677-Paper0518.html
+voxel_size_nm: &resolution {z: 'FILL:', y: 'FILL:', x: 'FILL:'}
+sources:
+  - name: labeled.rar
+    url: 'FILL:'
+    sha256: 'FILL:'
+    size: 'FILL:'
+    hf: {repo: yanchaoz/EMNeuron, repo_type: dataset, revision: 'FILL:', path: labeled.rar}
+  - name: valid.rar
+    url: 'FILL:'
+    sha256: 'FILL:'
+    size: 'FILL:'
+    hf: {repo: yanchaoz/EMNeuron, repo_type: dataset, revision: 'FILL:', path: valid.rar}
+prepare: null
+volumes:
+  FAFB-1: &volume
+    voxel_size_nm: *resolution
+    fields:
+      image: {file: image.h5, shape: 'FILL:', dtype: 'FILL:', array_sha256: 'FILL:'}
+  FAFB-2: *volume
+  FIB25-1: *volume
+  FIB25-2: *volume
+  Kstr: *volume
+  Harris: *volume
+  Ionsem: *volume
+  MicronsB: *volume
+splits:
+  valid: {role: heldout, volumes: [FAFB-1, FAFB-2, FIB25-1, FIB25-2, Kstr, Harris, Ionsem, MicronsB]}
+eval:
+  metrics: [arand]
+  regions:
+    full: {zyx_slice: null, source: 'FILL:'}
+  default_region: full
+  ignore_label: 'FILL:'
+heldout: null

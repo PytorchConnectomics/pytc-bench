@@ -1,0 +1,59 @@
+id: snemi
+version: 1
+status: ready
+title: SNEMI3D neuron segmentation
+# No dataset license is asserted here. Citation from torch-em snemi.py.
+license: NOASSERTION
+citation: https://doi.org/10.1016/j.cell.2015.06.054
+voxel_size_nm: {z: 30, y: 6, x: 6}
+sources:
+  # The mirror also includes test-labels.h5. Deliberately never extracted.
+  - name: snemi.zip
+    url: https://huggingface.co/pytc/tutorial/resolve/a16b69afaec604e72dda73da9676ced583b92ca7/neuron_snemi/snemi.zip
+    sha256: 55eacc7b8b810d132daeaa11345fb8af4879fb9a5d256311abbdd8f5be35b9e8
+    size: 199200475
+    hf:
+      repo: pytc/tutorial
+      repo_type: model
+      revision: a16b69afaec604e72dda73da9676ced583b92ca7
+      path: neuron_snemi/snemi.zip
+prepare: pytc_bench.datasets.snemi.prepare.prepare
+volumes:
+  train:
+    fields:
+      image:
+        file: image.h5
+        shape: [100, 1024, 1024]
+        dtype: uint8
+        array_sha256: 58e850c38d342b318db60ef4769f19c3c790c34f3315c9983c5067b2f69c956e
+      label:
+        file: label.h5
+        shape: [100, 1024, 1024]
+        dtype: uint16
+        array_sha256: 6b83cbc693ac97a8eed335bcda79a07dbab80842b33aba76ca4144dce776999f
+  test:
+    fields:
+      image:
+        file: image.h5
+        shape: [100, 1024, 1024]
+        dtype: uint8
+        array_sha256: 0f5d0bfa96ec68d6400e4881f358435d4dabe840c5ac0b33eadc8f71e2c76e73
+splits:
+  train: {role: train, volumes: [train]}
+  test: {role: heldout, volumes: [test]}
+eval:
+  metrics: [arand]
+  regions:
+    gc:
+      zyx_slice: [[25, 75], [97, 928], [97, 928]]
+      source: PytorchConnectomics/snemi3d-gc@63b2c142a57f3bdacf7741395bd077e1e29f6cde:evaluation.py
+    full: {zyx_slice: null, source: Entire volume}
+  default_region: gc
+  ignore_label: 0
+heldout:
+  evaluator: https://github.com/PytorchConnectomics/snemi3d-gc
+  submission:
+    file: test-input.h5
+    key: main
+    shape: [100, 1024, 1024]
+    dtype_kind: integer

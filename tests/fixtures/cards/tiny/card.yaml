@@ -1,0 +1,36 @@
+id: tiny
+version: 1
+status: ready
+title: Synthetic segmentation
+license: NOASSERTION
+citation: tests/fixtures/fixture_prepare.py
+voxel_size_nm: {z: 3, y: 1, x: 1}
+sources:
+  - name: labels.txt
+    url: file:tests/fixtures/labels.txt
+    sha256: 29d4f2afd7d471c6ad1865d563ac0254f9892f9991652216f59f2d3f9a9ab9c2
+    size: 120
+prepare: fixture_prepare.prepare
+volumes:
+  train:
+    fields:
+      image:
+        file: image.h5
+        shape: [3, 4, 5]
+        dtype: uint8
+        array_sha256: ce090d9d94c43d33618095e44b5e484625df6d1f16054616103f624a7f8e7d09
+      label:
+        file: label.h5
+        shape: [3, 4, 5]
+        dtype: uint16
+        array_sha256: 8abe766e61602b768defc0fbf97cb869872438365937a8d4d0e1c864ff951d3d
+splits:
+  train: {role: train, volumes: [train]}
+eval:
+  metrics: [arand]
+  regions:
+    center: {zyx_slice: [[1, 3], [0, 3], [1, 4]], source: synthetic crop}
+    full: {zyx_slice: null, source: synthetic full volume}
+  default_region: center
+  ignore_label: 0
+heldout: null

@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pytc-bench"
+version = "0.1.0"
+description = "Versioned EM segmentation datasets and evaluation for PyTorch Connectomics"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "h5py", "pyyaml"]
+
+[project.optional-dependencies]
+erl = [
+    "em_erl @ git+https://github.com/PytorchConnectomics/em_erl@875516b95e12604e9af004422fee276d190c7a57",
+    "networkx",
+]
+prepare = ["tifffile"]
+test = ["pytest"]
+
+[project.scripts]
+pytc-bench = "pytc_bench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+pytc_bench = ["datasets/*/card.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: requires the real SNEMI archive"]
+
+[tool.ruff]
+line-length = 100
+
+# Preserve the reference implementations for parity checks.
+[tool.ruff.format]
+exclude = ["src/pytc_bench/metrics/rand.py", "src/pytc_bench/metrics/nerl.py"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/pytc_bench/metrics/nerl.py" = ["SIM115", "RUF046"]
