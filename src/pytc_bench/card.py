@@ -30,12 +30,35 @@ class Field:
     shape: list[int] | str
     dtype: str
     array_sha256: str
+    ignore_value: int | None = None
+
+
+@dataclass(frozen=True)
+class SkeletonField:
+    file: str
+    count: int | str
+    nodes: int | str
+    skeleton_sha256: str
+
+
+@dataclass(frozen=True)
+class Remote:
+    format: str
+    url: str
+    mip: int
+    voxel_size_nm: dict[str, float | str]
+
+
+@dataclass(frozen=True)
+class RemoteField:
+    remote: Remote
 
 
 @dataclass(frozen=True)
 class Volume:
-    fields: dict[str, Field]
+    fields: dict[str, Field | SkeletonField | RemoteField]
     voxel_size_nm: dict[str, float | str] | None = None
+    offset_zyx: list[int] | None = None
 
 
 @dataclass(frozen=True)
@@ -56,11 +79,18 @@ class Region:
 
 
 @dataclass(frozen=True)
+class Nerl:
+    merge_thresholds: list[int | str]
+    length_unit: str
+
+
+@dataclass(frozen=True)
 class Evaluation:
     metrics: list[str]
     regions: dict[str, Region]
     default_region: str
     ignore_label: int | str
+    nerl: Nerl | None = None
 
 
 @dataclass(frozen=True)
@@ -206,16 +236,55 @@ def _source(obj, path):
     return Source(**obj)
 
 
-def _volume(obj, path):
-    _keys(obj, path, ("fields",), ("voxel_size_nm",))
+def _remote(obj, path):
+    _keys(obj, path, ("format", "url", "mip", "voxel_size_nm"))
+    _check(obj["format"] == "precomputed", f"{path}.format", "expected precomputed")
+    url = obj["url"]
+    _text(url, f"{path}.url")
+    _check(re.fullmatch(r"precomputed://\S+", url), f"{path}.url", "expected precomputed:// URL")
+    mip = obj["mip"]
+    _check(type(mip) is int and mip >= 0, f"{path}.mip", "expected nonnegative integer")
+    _voxel_size(obj["voxel_size_nm"], f"{path}.voxel_size_nm")
+    return RemoteField(Remote(**obj))
+
+
+def validate_volume(obj, path):
+    _keys(obj, path, ("fields",), ("voxel_size_nm", "offset_zyx"))
     if obj.get("voxel_size_nm") is not None:
         _voxel_size(obj["voxel_size_nm"], f"{path}.voxel_size_nm")
+    offset = obj.get("offset_zyx")
+    if offset is not None:
+        _check(
+            isinstance(offset, list) and len(offset) == 3 and all(type(n) is int for n in offset),
+            f"{path}.offset_zyx",
+            "expected three integer ZYX offsets",
+        )
     fields = {}
     for name, field in _named_items(obj["fields"], f"{path}.fields"):
         p = f"{path}.fields.{name}"
         _check(name in ("image", "label", "mask", "skeleton"), p, "unknown field")
-        _keys(field, p, ("file", "shape", "dtype", "array_sha256"))
+        if isinstance(field, dict) and "remote" in field:
+            _check(name == "image", p, "only images can be remote")
+            _keys(field, p, ("remote",))
+            fields[name] = _remote(field["remote"], f"{p}.remote")
+            continue
+        if name == "skeleton":
+            _keys(field, p, ("file", "count", "nodes", "skeleton_sha256"))
+            _check(field["file"] == "skeleton.h5", f"{p}.file", "expected skeleton.h5")
+            for key in ("count", "nodes"):
+                n = field[key]
+                _check(
+                    n == "FILL:" or (type(n) is int and n > 0),
+                    f"{p}.{key}",
+                    "expected positive integer",
+                )
+            _digest(field["skeleton_sha256"], f"{p}.skeleton_sha256")
+            fields[name] = SkeletonField(**field)
+            continue
+        _keys(field, p, ("file", "shape", "dtype", "array_sha256"), ("ignore_value",))
         _check(field["file"] == f"{name}.h5", f"{p}.file", f"expected {name}.h5")
+        ignore = field.get("ignore_value")
+        _check(ignore is None or type(ignore) is int, f"{p}.ignore_value", "expected integer")
         if field["shape"] != "FILL:":
             _shape(field["shape"], f"{p}.shape")
         dtype = field["dtype"]
@@ -227,17 +296,34 @@ def _volume(obj, path):
                 raise CardError(f"{p}.dtype", "invalid dtype") from exc
         _digest(field["array_sha256"], f"{p}.array_sha256")
         fields[name] = Field(**field)
-    return Volume(fields, obj.get("voxel_size_nm"))
+    return Volume(fields, obj.get("voxel_size_nm"), offset)
+
+
+def _nerl(obj):
+    _keys(obj, "eval.nerl", ("merge_thresholds", "length_unit"))
+    path = "eval.nerl.merge_thresholds"
+    thresholds = obj["merge_thresholds"]
+    _check(isinstance(thresholds, list) and thresholds, path, "expected nonempty list")
+    for i, t in enumerate(thresholds):
+        _check(
+            t == "FILL:" or (type(t) is int and t >= 0),
+            f"{path}.{i}",
+            "expected nonnegative integer",
+        )
+    _check(len(set(thresholds)) == len(thresholds), path, "duplicate threshold")
+    _check(obj["length_unit"] in ("voxel", "nm"), "eval.nerl.length_unit", "expected voxel or nm")
+    return Nerl(**obj)
 
 
 def _evaluation(obj):
-    _keys(obj, "eval", ("metrics", "regions", "default_region", "ignore_label"))
+    _keys(obj, "eval", ("metrics", "regions", "default_region", "ignore_label"), ("nerl",))
     metrics = obj["metrics"]
     _check(
         isinstance(metrics, list) and metrics and all(m in ("arand", "nerl") for m in metrics),
         "eval.metrics",
         "expected arand or nerl",
     )
+    nerl = _nerl(obj.get("nerl")) if "nerl" in metrics or obj.get("nerl") is not None else None
     regions = {}
     for name, region in _named_items(obj["regions"], "eval.regions"):
         path = f"eval.regions.{name}"
@@ -262,7 +348,7 @@ def _evaluation(obj):
     _check(isinstance(default, str) and default in regions, "eval.default_region", "unknown region")
     ignore = obj["ignore_label"]
     _check(type(ignore) is int or ignore == "FILL:", "eval.ignore_label", "expected an integer")
-    return Evaluation(metrics, regions, default, ignore)
+    return Evaluation(metrics, regions, default, ignore, nerl)
 
 
 def _heldout(obj):
@@ -320,27 +406,35 @@ def validate_card(raw: dict) -> Card:
         )
 
     volumes = {
-        name: _volume(obj, f"volumes.{name}")
+        name: validate_volume(obj, f"volumes.{name}")
         for name, obj in _named_items(raw["volumes"], "volumes")
     }
     splits = {}
     for name, obj in _named_items(raw["splits"], "splits"):
         path = f"splits.{name}"
         _keys(obj, path, ("role", "volumes"))
-        _check(obj["role"] in ("train", "tune", "heldout"), f"{path}.role", "invalid role")
+        _check(obj["role"] in ("train", "tune", "test", "heldout"), f"{path}.role", "invalid role")
         refs = obj["volumes"]
         _check(isinstance(refs, list) and refs, f"{path}.volumes", "expected volume names")
         for i, ref in enumerate(refs):
             _check(isinstance(ref, str) and ref in volumes, f"{path}.volumes.{i}", "unknown volume")
+            annotated = bool({"label", "skeleton"}.intersection(volumes[ref].fields))
             if obj["role"] == "heldout":
                 _check(
-                    not {"label", "skeleton"}.intersection(volumes[ref].fields),
+                    not annotated,
                     f"volumes.{ref}.fields",
                     "heldout volumes cannot contain labels or skeletons",
                 )
+            if obj["role"] == "test":
+                _check(annotated, f"volumes.{ref}.fields", "test requires a label or skeleton")
         splits[name] = Split(**obj)
     evaluation = _evaluation(raw["eval"])
     heldout = _heldout(raw.get("heldout"))
+    _check(
+        (heldout is not None) == any(split.role == "heldout" for split in splits.values()),
+        "heldout",
+        "provide a heldout block exactly when a split is heldout",
+    )
     _check_region_bounds(evaluation, volumes, heldout)
     return Card(
         **{
@@ -360,7 +454,7 @@ def _check_region_bounds(evaluation, volumes, heldout):
         (f"volumes.{v}.fields.{f}.shape", spec.shape)
         for v, vol in volumes.items()
         for f, spec in vol.fields.items()
-        if isinstance(spec.shape, list) and f in ("image", "label", "mask")
+        if isinstance(spec, Field) and isinstance(spec.shape, list)
     ]
     if heldout is not None:
         shapes.append(("heldout.submission.shape", heldout.submission.shape))

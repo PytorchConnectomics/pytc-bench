@@ -1,4 +1,6 @@
 import hashlib
+import json
+from dataclasses import replace
 from datetime import datetime
 
 import h5py
@@ -8,7 +10,7 @@ import pytest
 from pytc_bench import __version__
 from pytc_bench.card import get_card
 from pytc_bench.errors import IntegrityError, PolicyError
-from pytc_bench.evaluate import evaluate
+from pytc_bench.evaluate import evaluate, write_receipt
 from pytc_bench.hashing import array_sha256, file_sha256
 from pytc_bench.layout import field_path
 from pytc_bench.metrics.rand import adapted_rand
@@ -31,7 +33,8 @@ def test_receipt_and_metric(prepared, tmp_path):
         "precision": score[1],
         "recall": score[2],
     }
-    assert receipt["schema"] == "pytc-bench.receipt/1"
+    assert receipt["schema"] == "pytc-bench.receipt/2"
+    assert receipt["split_role"] == "train" and receipt["pred_kind"] == "volume"
     assert receipt["dataset"] == "tiny@1" and receipt["split"] == "train"
     assert receipt["region"] == "center" and receipt["zyx_slice"] == [[1, 3], [0, 3], [1, 4]]
     assert receipt["gt_file_sha256"] == {"train": file_sha256(label)}
@@ -51,6 +54,22 @@ def test_receipt_and_metric(prepared, tmp_path):
 def test_heldout_refused_before_io(tmp_path):
     with pytest.raises(PolicyError):
         evaluate(get_card("snemi"), "test", tmp_path / "missing")
+
+
+def test_public_arand_python_api(prepared, tmp_path, cache):
+    public = replace(prepared.splits["train"], role="test")
+    card = replace(prepared, splits={"public": public})
+    label = field_path(card, "train", "label")
+    with pytest.raises(PolicyError, match="--final"):
+        evaluate(card, "public", label)
+    assert not (cache / "receipts").exists()
+    receipt = evaluate(card, "public", label, final=True)
+    assert receipt["test_ledger_index"] == 1
+    assert receipt["metrics"]["adapted_rand_error"] == 0.0
+    # Saving another copy of the same result is not a second evaluation.
+    write_receipt(receipt, tmp_path / "copy.json")
+    ledger = cache / "receipts/test-ledger.jsonl"
+    assert json.loads(ledger.read_text())["metrics"] == receipt["metrics"]
 
 
 def test_corrupt_gt_refused(prepared, tmp_path):

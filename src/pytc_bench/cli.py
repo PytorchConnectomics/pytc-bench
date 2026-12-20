@@ -6,10 +6,12 @@ import sys
 from dataclasses import asdict
 from zipfile import BadZipFile
 
+import yaml
+
 from .card import discover_cards, get_card
 from .errors import PolicyError
-from .fetch import fetch_dataset
-from .layout import field_path
+from .fetch import fetch_dataset, measure_dataset
+from .layout import dataset_paths, field_location
 from .submission import pack_submission
 from .verify import require_verified, verify_dataset
 
@@ -40,7 +42,9 @@ def _parser() -> Parser:
     command("check", "validate all cards")
     command("info", "show one card")
     fetch = command("fetch", "cache sources and prepare canonical volumes")
-    fetch.add_argument("--source-file", action="append", default=[], metavar="NAME=PATH")
+    measure = command("measure", "print the volumes block from verified sources")
+    for cmd in (fetch, measure):
+        cmd.add_argument("--source-file", action="append", default=[], metavar="NAME=PATH")
     fetch.add_argument("--force", action="store_true", help="prepare again even if verified")
     command("verify", "verify the cached dataset").add_argument(
         "--shallow", action="store_true", help="skip reading array contents"
@@ -48,12 +52,20 @@ def _parser() -> Parser:
     path = command("path", "print a canonical file path")
     path.add_argument("volume")
     path.add_argument("--field", default="image")
+    command("paths", "list volume paths and remote images").add_argument("--split")
+    nodes = command("nodes", "export skeleton nodes in scoring order")
+    nodes.add_argument("--split", required=True)
+    nodes.add_argument("--out", required=True)
     score = command("eval", "score a local prediction and save a receipt")
     score.add_argument("--split", required=True)
     score.add_argument("--region")
+    score.add_argument("--final", action="store_true", help="log a public test evaluation")
+    prediction = score.add_mutually_exclusive_group(required=True)
+    prediction.add_argument("--pred", help="prediction HDF5")
+    prediction.add_argument("--pred-lut", help="node-to-segment LUT HDF5")
     pack = command("pack-submission", "write a full-volume submission")
+    pack.add_argument("--pred", required=True, help="prediction HDF5")
     for cmd in (score, pack):
-        cmd.add_argument("--pred", required=True, help="prediction HDF5")
         cmd.add_argument("--pred-key", default="main")
         cmd.add_argument("--out", required=cmd is pack)
     return parser
@@ -72,25 +84,43 @@ def _run(args):
     card = get_card(args.id)
     if args.command == "info":
         return asdict(card)
-    if args.command == "fetch":
+    if args.command in ("fetch", "measure"):
         overrides = {}
         for value in args.source_file:
             name, _, path = value.partition("=")
             if not path or name not in {s.name for s in card.sources} or name in overrides:
                 raise UsageError(f"Expected a unique card source NAME=PATH, got {value!r}")
             overrides[name] = path
+        if args.command == "measure":
+            return measure_dataset(card, source_files=overrides)
         return fetch_dataset(card, force=args.force, source_files=overrides)
     if args.command == "verify":
         result = verify_dataset(card, deep=not args.shallow)
         require_verified(result)
         return result
     if args.command == "path":
-        return {"path": str(field_path(card, args.volume, args.field))}
-    if args.command == "eval":
-        from .evaluate import evaluate, write_receipt
+        return field_location(card, args.volume, args.field)
+    if args.command == "paths":
+        return dataset_paths(card, args.split)
+    if args.command == "nodes":
+        from .evaluate import export_nodes
 
-        receipt = evaluate(card, args.split, args.pred, args.region, args.pred_key)
-        return {**receipt, "receipt_path": str(write_receipt(receipt, args.out))}
+        return export_nodes(card, args.split, args.out)
+    if args.command == "eval":
+        from .evaluate import evaluate, receipt_path
+
+        receipt = evaluate(
+            card,
+            args.split,
+            args.pred,
+            args.region,
+            args.pred_key,
+            pred_lut=args.pred_lut,
+            final=args.final,
+            save=True,
+            out=args.out,
+        )
+        return {**receipt, "receipt_path": str(receipt_path(receipt, args.out))}
     if args.command == "pack-submission":
         return pack_submission(card, args.pred, args.out, args.pred_key)
     raise UsageError(args.command)
@@ -108,8 +138,14 @@ def main(argv=None) -> int:
                 print("{id}@{version}\t{status}\t{title}".format(**row))
         elif args.command == "eval":
             print(result["receipt_path"])
-        elif args.command in ("path", "pack-submission"):
-            print(result["path"])
+        elif args.command == "measure":
+            print(yaml.safe_dump(result, sort_keys=False, default_flow_style=None), end="")
+        elif args.command == "paths":
+            for entry in result:
+                for field in entry["fields"].values():
+                    print(field["path"] if "path" in field else field["remote"]["url"])
+        elif args.command in ("path", "nodes", "pack-submission"):
+            print(result["path"] if "path" in result else result["remote"]["url"])
         else:
             print(json.dumps(result, indent=2, allow_nan=False))
         return 0

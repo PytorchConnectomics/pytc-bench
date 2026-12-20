@@ -1,23 +1,111 @@
 # pytc-bench
 
-Versioned datasets and reproducible evaluation for EM instance segmentation.
-PyTorch Connectomics (PyTC) owns training and recipes. The dependency direction
-is `em_erl` ← `pytc-bench` ← PyTC. The core package has no torch dependency.
+Versioned EM instance segmentation datasets and reproducible evaluation.
+The package prepares training pairs, lists paths and scores predictions without
+PyTorch Connectomics (PyTC), torch, or tutorial configurations. It requires
+Python 3.10 or newer.
 
-## Install
+| Dataset | Status | Splits and roles | Metrics |
+|---|---|---|---|
+| `snemi` | ready | train, test (heldout) | Adapted Rand error, precision, recall |
+| `zebrafinch` | ready | train (33 cubes), tune (valid12), test (test50) | NERL, ERL, skeleton VOI |
+| `nisb_base` | draft | val (tune), test | NERL |
+| `emneuron` | draft | valid (test) | Adapted Rand error |
 
-Use Python 3.10 or newer. Install from this checkout with `pip install .`.
-For SNEMI preparation add `pip install '.[prepare]'`. Skeleton scoring uses
-`pip install '.[erl]'`, which installs NetworkX and a pinned Git revision of
-`em_erl`. Only load trusted skeleton pickles. The adapter caches converted
-graphs beside the pickle in a `.erl_cache.*.npz` file.
+Install from a checkout with `pip install .`. SNEMI preparation needs
+`pip install '.[prepare]'`. Exporting nodes and scoring skeletons need
+`pip install '.[erl]'` for NetworkX and the pinned em_erl revision. Zebrafinch
+preparation uses the core package. Draft cards support inspection and measurement
+once their preparation function and source pins are available.
 
-## SNEMI quickstart
+## Training recipes
 
 ```sh
 pytc-bench check
-pytc-bench --json list
-pytc-bench info snemi
+pytc-bench list --json
+pytc-bench info zebrafinch
+pytc-bench fetch zebrafinch
+pytc-bench verify zebrafinch --json
+pytc-bench paths zebrafinch --split train --json > train.json
+```
+
+`paths` returns one entry per split and volume. Without `--split` it lists
+every split. Read `fields.image.path` and `fields.label.path` for each training
+pair. Arrays are ZYX HDF5 datasets named `main`. The entry includes
+`voxel_size_nm`, the mip-0 origin `offset_zyx` (default zero), and each
+field's kind, absolute path, existence and optional `ignore_value`. Remote
+images have a `remote` object with format, URL, mip and voxel size. Both
+`path` and `paths` work before fetching.
+
+The default data root is `~/.cache/pytc-bench`. Override it with
+`PYTC_BENCH_DATA`. Fetch verifies source sizes and SHA-256 pins before
+preparation. It checks the resulting content against the card, records local
+file hashes and annotations in a manifest, and reuses verified data unless
+`--force` is set. For offline use, repeat `--source-file NAME=PATH` for each
+source, for example `pytc-bench fetch snemi --source-file "snemi.zip=$PWD/snemi.zip"`.
+
+## Scoring policy
+
+Use `train` and `tune` data locally for development. A **test** role has public
+ground truth and requires `eval --final`. Each successful test score appends
+a line to `$PYTC_BENCH_DATA/receipts/test-ledger.jsonl` (under the default root
+when unset). The receipt records the one-based `test_ledger_index`, including
+when `--out` selects a custom receipt file. Repeated test evaluations remain visible.
+A **heldout** role has hidden ground truth. Only its external evaluator can
+score it. Check the role even when the split name is `test`.
+
+Each CLI score saves a `pytc-bench.receipt/2` JSON file in the data root's
+`receipts/` directory or at `--out PATH`. It includes the split role, prediction
+kind, hashes, region, scores, package version, Git state when available and UTC.
+
+## Zebrafinch j0126
+
+The 33 training pairs use real EM context padded by 4, 32 and 32 voxels per
+side in ZYX. The signed int32 training labels have `ignore_value: -1` in the
+padding. Each origin is the unpadded box start minus that padding.
+The tune and test skeletons refer to the full remote precomputed EM image,
+which pytc-bench never downloads.
+
+```sh
+pytc-bench path zebrafinch test50 --field image --json
+pytc-bench nodes zebrafinch --split test --out nodes.h5
+# Sample your segmentation in nodes_zyx row order to make lut.h5.
+pytc-bench eval zebrafinch --split test --pred-lut lut.h5 --final --json
+```
+
+Canonical skeleton HDF5 groups use integer IDs with int64 `vertices` (N×3)
+and `edges` (M×2 vertex indices). Exported `nodes_zyx` are int64 **dataset-grid
+mip-0 voxel coordinates** in scoring order. Reverse the columns for XYZ readers.
+`nodes` also exposes the public grouping in `node_skeleton_id`, so a test export
+reveals skeleton membership as in the source file. Export needs no `--final`.
+Heldout splits refuse export.
+
+Supply an em_erl/FFN HDF5 LUT or a one-dimensional integer HDF5 dataset
+named `main` (override with `--pred-key`), one nonnegative segment ID per node.
+For a local image, `--pred seg.h5` accepts an integer volume of the image's
+shape. Sampling subtracts `offset_zyx` and rejects out-of-bounds nodes.
+
+Zebrafinch uses native **voxel** lengths to match the FFN protocol despite
+the anisotropic 20 × 9 × 9 nm grid. For cards specifying `nm`, lengths use
+the ZYX voxel sizes. Node coordinates stay in voxels. The card's
+`ignore_label: 0` denotes background. VOI includes predicted zeros and uses
+the one-based graph skeleton index for ground truth.
+
+The public `ffn_node_lut_test_50.h5` is an optional prediction. With
+`test_50_skeletons.h5`, PyTC's `evaluate_j0126.py` and em_erl at `875516b`
+give 500845 nodes on 50 skeletons and these reference scores.
+
+| Merge threshold | NERL | Predicted ERL | GT ERL |
+|---|---:|---:|---:|
+| 0 | 0.5257660402446543 | 94146.74286716549 | 179065.84994222195 |
+| 5 | 0.5380027779485205 | 96337.92470462833 | 179065.84994222195 |
+
+Background-inclusive VOI is 1.728621881165883 split, 0.12717323572583528
+merge and 1.8557951168917182 total.
+
+## SNEMI
+
+```sh
 pytc-bench fetch snemi
 pytc-bench verify snemi --json
 pytc-bench path snemi train
@@ -25,49 +113,50 @@ pytc-bench eval snemi --split train --pred prediction.h5 --json
 pytc-bench pack-submission snemi --pred test-prediction.h5 --out test-input.h5
 ```
 
-For an offline fetch use `pytc-bench fetch snemi --source-file snemi.zip=/path/to/snemi.zip`.
-Fetch checks the pinned source size and SHA-256, prepares ZYX HDF5 files with
-key `main`, then checks their array hashes. It reuses verified data unless
-`--force` is set. The local manifest also records HDF5 file hashes. The cache
-defaults to `~/.cache/pytc-bench` and follows `PYTC_BENCH_DATA`.
-
-**The pinned pytc/tutorial ZIP contains test-labels.h5.** The raw source cache
+**The pinned pytc/tutorial ZIP contains test-labels.h5.** The raw cache
 retains the ZIP. Preparation reads only the two training TIFFs and the test
-image. Local scoring refuses the test split. Submit the full integer volume
-as `test-input.h5` with key `main` to the
+image. Submit the full integer volume as `test-input.h5` with key `main` to the
 [SNEMI3D Grand Challenge evaluator](https://github.com/PytorchConnectomics/snemi3d-gc).
-Packing preserves all voxels and the prediction dtype. It does no upload.
+Packing preserves all voxels and the prediction dtype and does no upload.
+Training scores use the evaluator's default `gc` crop
+`[25:75, 97:928, 97:928]` in ZYX. Use `--region full` for the entire volume.
 
-Local training scores use the evaluator's adapted Rand error and default
-`gc` crop `[25:75, 97:928, 97:928]` in ZYX. Use `--region full` for the
-entire volume and `--pred-key` for a different HDF5 input key. Each successful
-CLI evaluation writes a JSON receipt to the cache's `receipts/` directory
-or to `--out PATH`. It includes file and array hashes, region, scores, package
-version, Git state when available, and UTC time.
+## Cards and tests
 
 `--json` works before or after a command. Exit codes are 0 for success,
-1 for data, scoring or I/O errors, 2 for usage, and 3 for policy refusals.
-EMNeuron, NISB base and zebrafinch are draft cards. For local cards, set
-`PYTC_BENCH_CARDS` to one or more directories separated by the OS path
-separator. Each contains `<id>/card.yaml`. Use trusted cards since fetch
-imports their preparation functions.
+1 for data, scoring or I/O errors, 2 for usage and 3 for policy refusals.
+For local cards set `PYTC_BENCH_CARDS` to one or more directories separated by
+the OS path separator. Each contains `<id>/card.yaml`. Use trusted cards
+because fetch and measure import their preparation functions. The separate
+NetworkX adapter loads trusted pickles and caches converted graphs beside them.
 
-## Tests
+For schema v2, pin the sources first, then run
+`pytc-bench measure ID --source-file NAME=PATH` with all source overrides as
+needed. It prepares in a temporary directory and prints the measured
+`volumes:` block as YAML (`--json` also available). Review and copy that block
+into the card. Keep the data version independent of the card and receipt schemas.
 
 ```sh
-pip install -e '.[prepare,test]'
+pip install -e '.[prepare,erl,test]'
 python -m pytest -q -rs
 ```
 
-The real-data test reads `PYTC_BENCH_SNEMI_ZIP`. Reference parity tests need:
+Real-data tests use `PYTC_BENCH_SNEMI_ZIP` and `PYTC_BENCH_ZEBRAFINCH_DIR`
+(the three pinned sources and FFN LUT). Run them with `-m slow` in temporary
+data roots. For reference parity set the following variables.
 
-- `PYTC_BENCH_PYTC_ROOT`: a `pytorch_connectomics` checkout, also first on `PYTHONPATH`.
-- `PYTC_BENCH_REFS`: a directory with `em_erl/` (PytorchConnectomics/em_erl at
-  `875516b95e12604e9af004422fee276d190c7a57`, also on `PYTHONPATH`) and `refs/` holding
+- `PYTC_BENCH_PYTC_ROOT` points to the reference `pytorch_connectomics` checkout,
+  first among PyTC checkouts on `PYTHONPATH`.
+- `PYTC_BENCH_REFS` contains `em_erl/` (PytorchConnectomics/em_erl at
+  `875516b95e12604e9af004422fee276d190c7a57`, also on `PYTHONPATH`),
+  `zebrafinch/` with both skeleton HDF5 files, and `refs/` holding
   `pytc_20e8746_evaluate.py` (zudi-lin/pytorch_connectomics
   `20e8746a45881161a4614326c7e703b168034ba3:connectomics/utils/evaluate.py`) and
   `snemi3d-gc_evaluation.py` (PytorchConnectomics/snemi3d-gc
-  `63b2c142a57f3bdacf7741395bd077e1e29f6cde:evaluation.py`). Their sha256 values are
-  checked by `tests/test_provenance.py`.
+  `63b2c142a57f3bdacf7741395bd077e1e29f6cde:evaluation.py`). The source
+  hashes are checked by `tests/test_provenance.py`.
 
-Without them those tests skip; set `PYTC_BENCH_REQUIRE_PARITY=1` to make them fail instead.
+Missing references skip parity tests unless `PYTC_BENCH_REQUIRE_PARITY=1`.
+For offline wheel testing, substitute the pinned local em_erl checkout and
+`networkx` explicitly for the `erl` extra's Git dependency and NetworkX
+requirement. Install these alongside the wheel with `[prepare,test]`.

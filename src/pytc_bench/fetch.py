@@ -6,19 +6,28 @@ from contextlib import suppress
 from hashlib import sha256
 from importlib import import_module
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 
 from .card import Card, Source
 from .errors import IntegrityError
 from .hashing import file_sha256
-from .layout import dataset_dir, source_path
-from .verify import verify_dataset, write_manifest
+from .layout import data_root, dataset_dir, source_path
+from .verify import measure_volumes, verify_dataset, write_manifest
 
 
 def fetch_source(source: Source, local: str | Path | None = None) -> Path:
+    if source.sha256 == "FILL:" or source.size == "FILL:":
+        raise IntegrityError(f"{source.name}: measure requires pinned size and sha256")
     dest = source_path(source)
     if dest.exists():
         if dest.stat().st_size == source.size and file_sha256(dest) == source.sha256:
+            # A warm cache must not conceal a change to an explicit measurement input.
+            if local is not None:
+                if Path(local).stat().st_size != source.size:
+                    raise IntegrityError(f"{source.name}: size mismatch")
+                if file_sha256(Path(local)) != source.sha256:
+                    raise IntegrityError(f"{source.name}: sha256 mismatch")
             return dest
         if local is None:
             raise IntegrityError(
@@ -63,6 +72,24 @@ def _promote(tmp: Path, final: Path) -> None:
         shutil.rmtree(backup)
 
 
+def _preparation_inputs(card, source_files):
+    if not card.prepare:
+        raise ValueError(f"{card.id} has no preparation function")
+    overrides = source_files or {}
+    sources = {s.name: fetch_source(s, overrides.get(s.name)) for s in card.sources}
+    module, name = card.prepare.rsplit(".", 1)
+    return getattr(import_module(module), name), sources
+
+
+def measure_dataset(card: Card, *, source_files: dict[str, str | Path] | None = None) -> dict:
+    prepare, sources = _preparation_inputs(card, source_files)
+    root = data_root()
+    root.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=root, prefix=f"measure-{card.id}-") as tmp:
+        prepare(sources, Path(tmp))
+        return {"volumes": measure_volumes(card, Path(tmp))}
+
+
 def fetch_dataset(
     card: Card, force: bool = False, *, source_files: dict[str, str | Path] | None = None
 ) -> dict:
@@ -73,12 +100,7 @@ def fetch_dataset(
             if verify_dataset(card, deep=True)["ok"]:
                 return {"status": "cached"}
 
-    if not card.prepare:
-        raise ValueError(f"{card.id} has no preparation function")
-    module, name = card.prepare.rsplit(".", 1)
-    prepare = getattr(import_module(module), name)
-    overrides = source_files or {}
-    sources = {s.name: fetch_source(s, overrides.get(s.name)) for s in card.sources}
+    prepare, sources = _preparation_inputs(card, source_files)
     tmp = final.with_name(f"{final.name}.tmp-{os.getpid()}")
     tmp.mkdir(parents=True)
     try:

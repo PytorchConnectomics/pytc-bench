@@ -1,49 +1,127 @@
-"""Measure prepared arrays against the card and files against a local manifest."""
+"""Measure local fields against card pins and files against a local manifest."""
 
 import json
+from dataclasses import asdict
 from pathlib import Path
 
 import h5py
-import numpy as np
 
-from .card import Card, Field
+from .card import Card, RemoteField, validate_volume
 from .errors import IntegrityError
-from .hashing import array_sha256, file_sha256
+from .hashing import array_sha256, file_sha256, skeleton_sha256
 from .layout import dataset_dir
+from .skeleton import read_skeletons
 
 
-def _fields(card, volumes):
-    for name in card.volumes if volumes is None else volumes:
-        for field in card.volumes[name].fields.values():
-            yield f"{name}/{field.file}", field
-
-
-def _check_array(path: Path, field: Field) -> None:
+def _measure_file(path: Path) -> dict:
+    if path.name == "skeleton.h5":
+        skeletons = read_skeletons(path)
+        return {
+            "count": len(skeletons),
+            "nodes": sum(len(vertices) for vertices, _ in skeletons.values()),
+            "skeleton_sha256": skeleton_sha256(skeletons),
+        }
     with h5py.File(path, "r") as src:
         data = src["main"]
-        if not isinstance(data, h5py.Dataset) or list(data.shape) != field.shape:
-            raise IntegrityError(f"{path}: shape mismatch")
-        if data.dtype != np.dtype(field.dtype):
-            raise IntegrityError(f"{path}: dtype mismatch")
-        if array_sha256(data[()]) != field.array_sha256:
-            raise IntegrityError(f"{path}: array_sha256 mismatch")
+        if not isinstance(data, h5py.Dataset) or data.ndim != 3:
+            raise IntegrityError(f"{path}: expected a ZYX array under main")
+        return {
+            "shape": list(data.shape),
+            "dtype": str(data.dtype),
+            "array_sha256": array_sha256(data[()]),
+        }
 
 
-def _metadata(card: Card, field: Field) -> dict:
-    return {
-        "source_sha256": {src.name: src.sha256 for src in card.sources},
-        "shape": field.shape,
-        "dtype": field.dtype,
-        "array_sha256": field.array_sha256,
-    }
+def _metadata(directory: Path) -> dict:
+    path = directory / "meta.json"
+    if not path.exists():
+        return {}
+    meta = json.loads(path.read_text())
+    if not isinstance(meta, dict) or meta.keys() - {"offset_zyx", "ignore_value"}:
+        raise IntegrityError(f"{path}: invalid volume metadata")
+    ignores = meta.get("ignore_value", {})
+    if not isinstance(ignores, dict) or any(
+        key not in ("image", "label", "mask") or type(value) is not int
+        for key, value in ignores.items()
+    ):
+        raise IntegrityError(f"{path}: expected ignore_value by array field")
+    return meta
+
+
+def measure_volumes(card: Card, directory: Path) -> dict:
+    """Discover prepared fields and preserve declared resolutions and remote images."""
+    volumes = {}
+    names = {p.name for p in directory.iterdir() if p.is_dir()}
+    names.update(
+        name
+        for name, volume in card.volumes.items()
+        if any(isinstance(field, RemoteField) for field in volume.fields.values())
+    )
+    for name in sorted(names):
+        folder = directory / name
+        meta = _metadata(folder)
+        ignores = meta.pop("ignore_value", {})
+        fields = {}
+        if name in card.volumes:
+            volume = card.volumes[name]
+            if volume.voxel_size_nm is not None:
+                meta["voxel_size_nm"] = volume.voxel_size_nm
+            fields.update(
+                (key, asdict(field))
+                for key, field in volume.fields.items()
+                if isinstance(field, RemoteField)
+            )
+        for path in sorted(folder.glob("*.h5")):
+            if path.stem in fields:
+                raise IntegrityError(f"{path}: expected a remote field")
+            field = {"file": path.name, **_measure_file(path)}
+            if path.stem in ignores:
+                field["ignore_value"] = ignores.pop(path.stem)
+            fields[path.stem] = field
+        if ignores:
+            raise IntegrityError(f"{folder}: ignore_value for missing array")
+        volumes[name] = {"fields": fields, **meta}
+        validate_volume(volumes[name], f"volumes.{name}")
+    if not volumes:
+        raise IntegrityError("No volumes prepared")
+    return volumes
+
+
+def _fields(card: Card, volumes):
+    for name in card.volumes if volumes is None else volumes:
+        volume = card.volumes[name]
+        for key, field in volume.fields.items():
+            if isinstance(field, RemoteField):
+                yield f"{name}/{key}", {"remote": field.remote.url}
+                continue
+            expected = {k: v for k, v in asdict(field).items() if k != "file" and v is not None}
+            expected["source_sha256"] = {src.name: src.sha256 for src in card.sources}
+            if volume.offset_zyx is not None:
+                expected["offset_zyx"] = volume.offset_zyx
+            yield f"{name}/{field.file}", expected
+
+
+def _check_content(path, expected):
+    measured = _measure_file(path)
+    meta = _metadata(path.parent)
+    if "offset_zyx" in meta:
+        measured["offset_zyx"] = meta["offset_zyx"]
+    if path.stem in meta.get("ignore_value", {}):
+        measured["ignore_value"] = meta["ignore_value"][path.stem]
+    for key, value in measured.items():
+        if value != expected.get(key):
+            raise IntegrityError(f"{path}: {key} mismatch")
 
 
 def write_manifest(card: Card, directory: Path) -> None:
     files = {}
-    for relative, field in _fields(card, None):
+    for relative, expected in _fields(card, None):
+        if "remote" in expected:
+            files[relative] = expected
+            continue
         path = directory / relative
-        _check_array(path, field)
-        files[relative] = {**_metadata(card, field), "file_sha256": file_sha256(path)}
+        _check_content(path, expected)
+        files[relative] = {**expected, "file_sha256": file_sha256(path)}
     manifest = {"dataset": f"{card.id}@{card.version}", "files": files}
     (directory / "MANIFEST.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
@@ -63,7 +141,10 @@ def verify_dataset(card: Card, deep: bool = True, *, volumes: list[str] | None =
     ):
         raise IntegrityError("Invalid MANIFEST.json")
     results = {}
-    for relative, field in _fields(card, volumes):
+    for relative, expected in _fields(card, volumes):
+        if "remote" in expected:
+            results[relative] = expected
+            continue
         path = directory / relative
         try:
             record = manifest["files"].get(relative)
@@ -72,14 +153,14 @@ def verify_dataset(card: Card, deep: bool = True, *, volumes: list[str] | None =
             if file_sha256(path) != record.get("file_sha256"):
                 raise IntegrityError("file_sha256 mismatch")
             if deep:
-                _check_array(path, field)
-            for key, expected in _metadata(card, field).items():
-                if record.get(key) != expected:
+                _check_content(path, expected)
+            for key in expected.keys() | {"offset_zyx", "ignore_value"}:
+                if record.get(key) != expected.get(key):
                     raise IntegrityError(f"manifest {key} mismatch")
-            results[relative] = {"ok": True, **record}
+            results[relative] = {**record, "ok": True}
         except (OSError, ValueError, KeyError, RuntimeError) as exc:
             results[relative] = {"ok": False, "error": str(exc)}
-    return {"ok": all(r["ok"] for r in results.values()), "files": results}
+    return {"ok": all(r.get("ok", True) for r in results.values()), "files": results}
 
 
 def require_verified(report: dict) -> None:
@@ -88,6 +169,6 @@ def require_verified(report: dict) -> None:
             ", ".join(
                 f"{name}: {entry['error']}"
                 for name, entry in report["files"].items()
-                if not entry["ok"]
+                if not entry.get("ok", True)
             )
         )

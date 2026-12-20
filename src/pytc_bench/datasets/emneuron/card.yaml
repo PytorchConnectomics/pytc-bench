@@ -25,6 +25,7 @@ volumes:
     voxel_size_nm: *resolution
     fields:
       image: {file: image.h5, shape: 'FILL:', dtype: 'FILL:', array_sha256: 'FILL:'}
+      label: {file: label.h5, shape: 'FILL:', dtype: 'FILL:', array_sha256: 'FILL:'}
   FAFB-2: *volume
   FIB25-1: *volume
   FIB25-2: *volume
@@ -33,11 +34,10 @@ volumes:
   Ionsem: *volume
   MicronsB: *volume
 splits:
-  valid: {role: heldout, volumes: [FAFB-1, FAFB-2, FIB25-1, FIB25-2, Kstr, Harris, Ionsem, MicronsB]}
+  valid: {role: test, volumes: [FAFB-1, FAFB-2, FIB25-1, FIB25-2, Kstr, Harris, Ionsem, MicronsB]}
 eval:
   metrics: [arand]
   regions:
     full: {zyx_slice: null, source: 'FILL:'}
   default_region: full
   ignore_label: 'FILL:'
-heldout: null

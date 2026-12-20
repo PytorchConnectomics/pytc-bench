@@ -15,16 +15,16 @@ volumes:
   seed100:
     fields:
       image: &image {file: image.h5, shape: 'FILL:', dtype: 'FILL:', array_sha256: 'FILL:'}
-      skeleton: {file: skeleton.h5, shape: 'FILL:', dtype: 'FILL:', array_sha256: 'FILL:'}
+      skeleton: &skeleton {file: skeleton.h5, count: 'FILL:', nodes: 'FILL:', skeleton_sha256: 'FILL:'}
   seed101:
-    fields: {image: *image}
+    fields: {image: *image, skeleton: *skeleton}
 splits:
   val: {role: tune, volumes: [seed100]}
-  test: {role: heldout, volumes: [seed101]}
+  test: {role: test, volumes: [seed101]}
 eval:
   metrics: [nerl]
+  nerl: {length_unit: nm, merge_thresholds: ['FILL:']}
   regions:
     full: {zyx_slice: null, source: 'FILL:'}
   default_region: full
   ignore_label: 'FILL:'
-heldout: null

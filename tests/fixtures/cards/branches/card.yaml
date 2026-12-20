@@ -1,0 +1,66 @@
+id: branches
+version: 1
+status: ready
+title: Synthetic skeletons
+license: NOASSERTION
+citation: tests/fixtures/branches_prepare.py
+voxel_size_nm: {z: 20, y: 9, x: 9}
+sources:
+  - name: labels.txt
+    url: file:tests/fixtures/labels.txt
+    sha256: 29d4f2afd7d471c6ad1865d563ac0254f9892f9991652216f59f2d3f9a9ab9c2
+    size: 120
+prepare: branches_prepare.prepare
+volumes:
+  local:
+    fields:
+      image:
+        file: image.h5
+        shape: [3, 4, 5]
+        dtype: uint8
+        array_sha256: bf5736964a434a86f8e870e464a50bf68477d52150c055956e90a3049a51b651
+      label:
+        file: label.h5
+        shape: [3, 4, 5]
+        dtype: int32
+        array_sha256: 6da563caa79a34b89a0015afdf8a9253b844851a84be3f40435ea371a1fb373f
+        ignore_value: -1
+      skeleton: {file: skeleton.h5, count: 2, nodes: 4, skeleton_sha256: 680c1d6c283b2880835082734360878b78dcf391941a9fd957e949244d9f9022}
+    offset_zyx: [10, 20, 30]
+    voxel_size_nm: &id001 {z: 20, y: 9, x: 9}
+  outside:
+    fields:
+      image:
+        file: image.h5
+        shape: [3, 4, 5]
+        dtype: uint8
+        array_sha256: bf5736964a434a86f8e870e464a50bf68477d52150c055956e90a3049a51b651
+      label:
+        file: label.h5
+        shape: [3, 4, 5]
+        dtype: int32
+        array_sha256: 6da563caa79a34b89a0015afdf8a9253b844851a84be3f40435ea371a1fb373f
+        ignore_value: -1
+      skeleton: {file: skeleton.h5, count: 2, nodes: 4, skeleton_sha256: 680c1d6c283b2880835082734360878b78dcf391941a9fd957e949244d9f9022}
+    offset_zyx: [11, 20, 30]
+    voxel_size_nm: *id001
+  public:
+    fields:
+      image:
+        remote:
+          format: precomputed
+          url: precomputed://gs://example/image
+          mip: 0
+          voxel_size_nm: {z: 20, y: 9, x: 9}
+      skeleton: {file: skeleton.h5, count: 2, nodes: 4, skeleton_sha256: 680c1d6c283b2880835082734360878b78dcf391941a9fd957e949244d9f9022}
+splits:
+  tune: {role: tune, volumes: [local]}
+  outside: {role: tune, volumes: [outside]}
+  test: {role: test, volumes: [public]}
+eval:
+  metrics: [nerl]
+  nerl: {merge_thresholds: [0, 5], length_unit: voxel}
+  regions:
+    full: {zyx_slice: null, source: skeleton nodes}
+  default_region: full
+  ignore_label: 0

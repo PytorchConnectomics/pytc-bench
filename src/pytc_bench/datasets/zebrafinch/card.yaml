@@ -1,24 +1,565 @@
-# PyTC tutorials/neuron_j0126/{README.md,params.yaml} (FFN mip 0 ZYX, test skeletons)
 id: zebrafinch
 version: 1
-status: draft
+status: ready
 title: Zebrafinch j0126
-license: 'FILL:'
-citation: 'FILL:'
+license: MIT
+citation: https://doi.org/10.1038/s41592-018-0049-4
 voxel_size_nm: {z: 20, y: 9, x: 9}
 sources:
-  - {name: 'FILL:', url: 'FILL:', sha256: 'FILL:', size: 'FILL:'}
-prepare: null
+  - name: j0126-train-33vol.zip
+    url: https://huggingface.co/datasets/pytc/zebrafinch-j0126/resolve/df62c0fed92bec7aadb470f84d2bc4bb5b3d3f77/j0126-train-33vol.zip
+    sha256: bb1e21f5e4b53fc87e2c604e3f29f56d5ac4e2372b2119c34e702b7d3783e200
+    size: 394838574
+    hf:
+      repo: pytc/zebrafinch-j0126
+      repo_type: dataset
+      revision: df62c0fed92bec7aadb470f84d2bc4bb5b3d3f77
+      path: j0126-train-33vol.zip
+  - name: valid_12_skeletons.h5
+    url: https://huggingface.co/datasets/pytc/zebrafinch-j0126/resolve/df62c0fed92bec7aadb470f84d2bc4bb5b3d3f77/valid_12_skeletons.h5
+    sha256: 122c7b080895b84ba2793b9257ef9ea4d5ae318b2692f65fae1eb0c81f19cc35
+    size: 2117472
+    hf:
+      repo: pytc/zebrafinch-j0126
+      repo_type: dataset
+      revision: df62c0fed92bec7aadb470f84d2bc4bb5b3d3f77
+      path: valid_12_skeletons.h5
+  - name: test_50_skeletons.h5
+    url: https://huggingface.co/datasets/pytc/zebrafinch-j0126/resolve/df62c0fed92bec7aadb470f84d2bc4bb5b3d3f77/test_50_skeletons.h5
+    sha256: 53ad17c92d228c8a8945db4a7ad22e7e99da0344ec86452aac71a0a27f7a4778
+    size: 20117744
+    hf:
+      repo: pytc/zebrafinch-j0126
+      repo_type: dataset
+      revision: df62c0fed92bec7aadb470f84d2bc4bb5b3d3f77
+      path: test_50_skeletons.h5
+prepare: pytc_bench.datasets.zebrafinch.prepare.prepare
 volumes:
-  j0126:
+  cube_z255-383_y1407-1663_x1535-1791:
     fields:
-      image: {file: image.h5, shape: 'FILL:', dtype: 'FILL:', array_sha256: 'FILL:'}
+      image:
+        file: image.h5
+        shape: [136, 320, 320]
+        dtype: uint8
+        array_sha256: 4c3a561d92c0357dc83392ad330e791d96bc83ae29223f4714a2e1bb8868b6dd
+      label:
+        file: label.h5
+        shape: [136, 320, 320]
+        dtype: int32
+        array_sha256: 64f6257cb34a363686ed0a028b55889a8ccd99731f07a8b8a08f87d106352d61
+        ignore_value: -1
+    offset_zyx: [251, 1375, 1503]
+  cube_z2559-2687_y4991-5247_x4863-5119:
+    fields:
+      image:
+        file: image.h5
+        shape: [136, 320, 320]
+        dtype: uint8
+        array_sha256: ebbef2734d9ee26faeca802a7be0959f173da38683915a0aa82a26674eb2d44a
+      label:
+        file: label.h5
+        shape: [136, 320, 320]
+        dtype: int32
+        array_sha256: 50aa34a4aaa9be44dac99226bb8fb0e9b702bb6cc85dfa81847276cb8ff7435f
+        ignore_value: -1
+    offset_zyx: [2555, 4959, 4831]
+  cube_z2815-2943_y5631-5887_x4607-4863:
+    fields:
+      image:
+        file: image.h5
+        shape: [136, 320, 320]
+        dtype: uint8
+        array_sha256: 2f65a18eb33eec63844225f963a4b92d6366308c62c3a96864f5287a363ba398
+      label:
+        file: label.h5
+        shape: [136, 320, 320]
+        dtype: int32
+        array_sha256: 39d54914555424ca9590920ffdef07c4a8f8fe397b5483ae841cd82f334d7fff
+        ignore_value: -1
+    offset_zyx: [2811, 5599, 4575]
+  cube_z2834-2984_y5311-5461_x5077-5227:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: fc59d36033d0ba135c7fd51d979be5d86f954ab4830aae82ffadad1f3fa3541f
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: 1d37a63bd8b7de765ad4ca928c7a423f6a54e2de3bda78ce50c773ffec6e8a54
+        ignore_value: -1
+    offset_zyx: [2830, 5279, 5045]
+  cube_z2868-3018_y5744-5894_x5157-5307:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: 5a59b9cacef96565a64bd5dc0adca91a1db15ce84f6e89ccecc66467822ac8b0
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: 8de29e590c66a500f5219f1a1ac23f89870a44ed6897e37b61c4bdae108fea20
+        ignore_value: -1
+    offset_zyx: [2864, 5712, 5125]
+  cube_z2874-3024_y5707-5857_x5304-5454:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: df9b64513c17e8f95c9feda13ea9a2942ce02bcbce5e6bb9cf66f2f47c0d7418
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: 0ed5f11ca684a892623436cd806b43279394e81d2fee070efa42493099bf292f
+        ignore_value: -1
+    offset_zyx: [2870, 5675, 5272]
+  cube_z2934-3084_y5115-5265_x5140-5290:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: 9f4706df106f73abde2ab975b48ca0a96750a49b147e96fe77bb9634fdf91bd5
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: dc66f35652063ecd0ed2efdb247d0d6d1f24582c5a83fdf765ca33c6e3a35847
+        ignore_value: -1
+    offset_zyx: [2930, 5083, 5108]
+  cube_z3096-3246_y5954-6104_x5813-5963:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: 43ed050507dcd26d36431dff16a687ee0b5eca934daced467f080417e1b85aec
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: a8cac3fefa03511e1faf128056113f6afc26061e1ee9387cb2c16ea567b856ff
+        ignore_value: -1
+    offset_zyx: [3092, 5922, 5781]
+  cube_z3118-3268_y6538-6688_x6100-6250:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: 1c7a60151a156a9b98bb0ddcf2a8da13eff336d5ab499f3bb62c9952ae93cd32
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: ec31806897fd70c6dda8b4a215aa19aca7cb4bc24e552101571da640dc767978
+        ignore_value: -1
+    offset_zyx: [3114, 6506, 6068]
+  cube_z3126-3276_y6857-7007_x5694-5844:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: 7827e874f65d8af2ec191a015e34de520e701e77a503cc74643afca4d7a89562
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: 33636e3a155ca1b939a494d6b5b130afdf036e145b6d3246afaffe60e69f8030
+        ignore_value: -1
+    offset_zyx: [3122, 6825, 5662]
+  cube_z3436-3586_y599-749_x2779-2929:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: e39561efd9eb867169de4da7d7f168c079435d6629a029ef2869c69999c07927
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: 4dbbba3455b4643bd94044ba10fa382600221cdd2d36da2b7f45cce51438dc4b
+        ignore_value: -1
+    offset_zyx: [3432, 567, 2747]
+  cube_z3438-3588_y2775-2925_x3476-3626:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: e017542aa238431db2a8bce1a17fc260189bfde54ec8089cb7c111850414b34c
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: 041624fe08b93cc07f63847eadf9fab73114fa1e6d0357238a03e1f2c6382109
+        ignore_value: -1
+    offset_zyx: [3434, 2743, 3444]
+  cube_z3456-3606_y3188-3338_x4043-4193:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: cfaeb213fdb08ee0b472737c883b55080752def8dd62d441ceec7cc541bfdf8c
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: 46668f807c57115da3d5f158d3754b50b9b097498584f75740d1a30e20b89aa8
+        ignore_value: -1
+    offset_zyx: [3452, 3156, 4011]
+  cube_z3492-3642_y7888-8038_x8374-8524:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: a5380a6e862a48a82218b51e5a28674a540a14bfbae6d94519d369d526171198
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: 41401c41e4bf3528023965afe76fab60b96a62368f053a36e4d8aaf271a59d69
+        ignore_value: -1
+    offset_zyx: [3488, 7856, 8342]
+  cube_z3492-3642_y841-991_x381-531:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: f34af50fe1f62df919dced4daafd959a6c71921ad9fd0fa66f8817a2262e67f7
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: 21b3e7fe8089b002d3b366b30eff6d60cb521ceee540ef0626ff383330a61667
+        ignore_value: -1
+    offset_zyx: [3488, 809, 349]
+  cube_z3596-3746_y3888-4038_x3661-3811:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: 0f6811377ee2c34be40d3cd51487ba15ce20f2517736d4d58ea9a0c5b6a85eae
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: 84840b00754f5df3ab1da29c4d09cc3c141d286fade1987ddb8fcd2ba45f8cb2
+        ignore_value: -1
+    offset_zyx: [3592, 3856, 3629]
+  cube_z3604-3754_y4101-4251_x3493-3643:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: f5bdf65ed44b5bd9eb8477e33243b7311b2898f0108342f9d858295119c90db3
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: d2b4a6516c0cb4af04cc6a46081148670fc2bf923129091b76f02450f2219fb7
+        ignore_value: -1
+    offset_zyx: [3600, 4069, 3461]
+  cube_z3608-3758_y3829-3979_x3423-3573:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: c1b086063a454d127e86bfc3630fa95ea68df776dc1acc7a9941c93e94c4c054
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: 1141b1367193d845f3c929a3efdacbe5c888e63948fd9e2db5f71627eff04447
+        ignore_value: -1
+    offset_zyx: [3604, 3797, 3391]
+  cube_z3702-3852_y9605-9755_x2244-2394:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: 7ceccd536235181a0b67bb12d3f1311c27a8e27fa66d2ec2f92a29d9a259395a
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: 0f8046e8daa460d22893ce46852cd32f1440c7637e04dfac194dcb6cca18514b
+        ignore_value: -1
+    offset_zyx: [3698, 9573, 2212]
+  cube_z3710-3860_y8691-8841_x2889-3039:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: 00cd1e310d85b40bb9b695630237d5ed314297232f1e0434d990397a1a6c75e5
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: 44e49c60c7d12d27d9b263c9b4748be3552e454e3d10d14cc61ee95e0deaa985
+        ignore_value: -1
+    offset_zyx: [3706, 8659, 2857]
+  cube_z3722-3872_y4548-4698_x2879-3029:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: 5feda67d74e5a09413af05630c4433748ca5d90e0d47816c895b9869bda9575f
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: 311cd2c17a90983f1f2cc66b953f3d64b5fbfcf6450dd441bbb6f7196c0a78e8
+        ignore_value: -1
+    offset_zyx: [3718, 4516, 2847]
+  cube_z3734-3884_y4315-4465_x2209-2359:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: eb854a870ae7b1f10bdb6efd55434123b688d381a9bcdc7f57cc59af56ecfdfb
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: 40786fbd04b4259306caec36f6f7c288e11af015e62f361d70bcd66bf31c496f
+        ignore_value: -1
+    offset_zyx: [3730, 4283, 2177]
+  cube_z3914-4064_y9035-9185_x2573-2723:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: ed368ac05ade242a302e28de47f4c0454d1e9b61544d2e9bd3b0e3b861af0475
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: f2bbc3e296b75324252324f0f128a26c020ec437cb01da5bf996182bfa686fe1
+        ignore_value: -1
+    offset_zyx: [3910, 9003, 2541]
+  cube_z4102-4252_y6330-6480_x1899-2049:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: 3fdaa75b3a0ff94a384684aca2142f70b537adc48d2c99225e9cfd83de6a6cde
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: 6fe68793c9cd3f48809175990071bd289d7fed998771f62229f0c592c1a15ef1
+        ignore_value: -1
+    offset_zyx: [4098, 6298, 1867]
+  cube_z4312-4462_y9341-9491_x2419-2569:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: eef9cbdd80e5902cf36ee9864ec0038cd505988238f68256feca0185094dc3b0
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: 47f29cf8b615c2edf5994dfca346ce3beb5277bfea034517f029391fec842103
+        ignore_value: -1
+    offset_zyx: [4308, 9309, 2387]
+  cube_z4440-4590_y7294-7444_x2350-2500:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: d61734b6e630662464949c1671fc1aeb8b59e6b676ea4c72065353dbb74b1d14
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: e460dff39986eff2972cbaf741f76e39760f7635474c794455da997aed292425
+        ignore_value: -1
+    offset_zyx: [4436, 7262, 2318]
+  cube_z4801-4951_y10154-10304_x1972-2122:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: 0d4dca1b19920f414af59e93bb9462c0ccea9e952db46bc36db7921752551d9d
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: 84ed23af95de4f39743fe7c630069de580148e2ad290f43c3ba080701b7700b6
+        ignore_value: -1
+    offset_zyx: [4797, 10122, 1940]
+  cube_z4905-5055_y928-1078_x1729-1879:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: 4a1934ebdbfaa049769e69f33fe1a7cf39bfb828f6ac624125e4b028e6538a7c
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: b2efce245c0ffa6ea35e29cf24fe384fe6baee4f997c8d5afacea2506abdc443
+        ignore_value: -1
+    offset_zyx: [4901, 896, 1697]
+  cube_z4951-5101_y9415-9565_x2272-2422:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: 1f8766e00150d00ee3c902f3dd31fe806c40e91a53894a112630207c4972a7a6
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: f6b183209347bb28ccc092d0dac4860cca64cd9577d203233de72c17f7124e87
+        ignore_value: -1
+    offset_zyx: [4947, 9383, 2240]
+  cube_z5001-5151_y9426-9576_x2197-2347:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: be023fc8d76820fbf45c6f0024106e40837946dc1972a04e01d52d72e7ba9fb0
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: 8505eee99e75b1b5439a69e26b8d0a6e1f67c11ceb193e02dbae62193e8a2197
+        ignore_value: -1
+    offset_zyx: [4997, 9394, 2165]
+  cube_z5119-5247_y1023-1279_x1663-1919:
+    fields:
+      image:
+        file: image.h5
+        shape: [136, 320, 320]
+        dtype: uint8
+        array_sha256: 46e4ad1a0f4717c76c744aa2bfa308a7cfbe06ad01fac7010047e7303e5fe45f
+      label:
+        file: label.h5
+        shape: [136, 320, 320]
+        dtype: int32
+        array_sha256: 58144aee807b90cd9c2e96309eb028b47c7d93cb4431f465b836d850926a7721
+        ignore_value: -1
+    offset_zyx: [5115, 991, 1631]
+  cube_z5405-5555_y10490-10640_x3406-3556:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: 25d42494851749a8929f83f7da16698c4e1506ff57482ec8fb84f5da1c01c768
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: 234ba7ac8a1ced4167bf035625edc86c309063a1d1934c9f0b97c2e593e934b8
+        ignore_value: -1
+    offset_zyx: [5401, 10458, 3374]
+  cube_z734-884_y9561-9711_x563-713:
+    fields:
+      image:
+        file: image.h5
+        shape: [158, 214, 214]
+        dtype: uint8
+        array_sha256: b75c9b6c0807cf5b311d51e227d88474f35d488b7686b5191a683677ac7c37b7
+      label:
+        file: label.h5
+        shape: [158, 214, 214]
+        dtype: int32
+        array_sha256: 51295d89c4d535766209d5623e49e08634399a2fc2f0fcdfe961bc7f0064b28a
+        ignore_value: -1
+    offset_zyx: [730, 9529, 531]
+  test50:
+    fields:
+      image:
+        remote:
+          format: precomputed
+          url: precomputed://gs://j0126-nature-methods-data/GgwKmcKgrcoNxJccKuGIzRnQqfit9hnfK1ctZzNbnuU/rawdata_realigned
+          mip: 0
+          voxel_size_nm: {z: 20, y: 9, x: 9}
+      skeleton: {file: skeleton.h5, count: 50, nodes: 500845, skeleton_sha256: 37e43a5502b381d7ce2d44eb38a1006d99d554674c205e641797aa4f9816794b}
+  valid12:
+    fields:
+      image:
+        remote:
+          format: precomputed
+          url: precomputed://gs://j0126-nature-methods-data/GgwKmcKgrcoNxJccKuGIzRnQqfit9hnfK1ctZzNbnuU/rawdata_realigned
+          mip: 0
+          voxel_size_nm: {z: 20, y: 9, x: 9}
+      skeleton: {file: skeleton.h5, count: 12, nodes: 52377, skeleton_sha256: d7b0002a6df6c1ba40fe2d6d87aa173f47a24f993c7e5181fedb6a7fc406fb80}
 splits:
-  test: {role: heldout, volumes: [j0126]}
+  train:
+    role: train
+    volumes:
+      - cube_z255-383_y1407-1663_x1535-1791
+      - cube_z2559-2687_y4991-5247_x4863-5119
+      - cube_z2815-2943_y5631-5887_x4607-4863
+      - cube_z2834-2984_y5311-5461_x5077-5227
+      - cube_z2868-3018_y5744-5894_x5157-5307
+      - cube_z2874-3024_y5707-5857_x5304-5454
+      - cube_z2934-3084_y5115-5265_x5140-5290
+      - cube_z3096-3246_y5954-6104_x5813-5963
+      - cube_z3118-3268_y6538-6688_x6100-6250
+      - cube_z3126-3276_y6857-7007_x5694-5844
+      - cube_z3436-3586_y599-749_x2779-2929
+      - cube_z3438-3588_y2775-2925_x3476-3626
+      - cube_z3456-3606_y3188-3338_x4043-4193
+      - cube_z3492-3642_y7888-8038_x8374-8524
+      - cube_z3492-3642_y841-991_x381-531
+      - cube_z3596-3746_y3888-4038_x3661-3811
+      - cube_z3604-3754_y4101-4251_x3493-3643
+      - cube_z3608-3758_y3829-3979_x3423-3573
+      - cube_z3702-3852_y9605-9755_x2244-2394
+      - cube_z3710-3860_y8691-8841_x2889-3039
+      - cube_z3722-3872_y4548-4698_x2879-3029
+      - cube_z3734-3884_y4315-4465_x2209-2359
+      - cube_z3914-4064_y9035-9185_x2573-2723
+      - cube_z4102-4252_y6330-6480_x1899-2049
+      - cube_z4312-4462_y9341-9491_x2419-2569
+      - cube_z4440-4590_y7294-7444_x2350-2500
+      - cube_z4801-4951_y10154-10304_x1972-2122
+      - cube_z4905-5055_y928-1078_x1729-1879
+      - cube_z4951-5101_y9415-9565_x2272-2422
+      - cube_z5001-5151_y9426-9576_x2197-2347
+      - cube_z5119-5247_y1023-1279_x1663-1919
+      - cube_z5405-5555_y10490-10640_x3406-3556
+      - cube_z734-884_y9561-9711_x563-713
+  tune: {role: tune, volumes: [valid12]}
+  test: {role: test, volumes: [test50]}
+# PyTC evaluate_j0126.py on ffn_node_lut_test_50.h5, test_50_skeletons.h5, em_erl 875516b
+# NERL t0 0.5257660402446543, t5 0.5380027779485205, background-inclusive VOI 1.8557951168917182
 eval:
   metrics: [nerl]
+  nerl: {merge_thresholds: [0, 5], length_unit: voxel}
   regions:
-    full: {zyx_slice: null, source: 'FILL:'}
+    full: {zyx_slice: null, source: skeleton nodes}
   default_region: full
-  ignore_label: 'FILL:'
-heldout: null
+  ignore_label: 0  # Background metadata. Keep zero predictions in VOI.
