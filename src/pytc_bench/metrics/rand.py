@@ -1,6 +1,11 @@
-"""Verbatim adapted_rand from zudi-lin/pytorch_connectomics
+"""Adapted Rand error, as scored by the SNEMI3D Grand Challenge.
+
+``_adapted_rand_20e8746`` is the verbatim ``adapted_rand`` from zudi-lin/pytorch_connectomics
 20e8746a45881161a4614326c7e703b168034ba3:connectomics/utils/evaluate.py
-File SHA-256 9f2ab23e98db4014cdd95a2f14004ed0e46071b7f79e93fe2d7c87aa000f3bdf
+(file SHA-256 9f2ab23e98db4014cdd95a2f14004ed0e46071b7f79e93fe2d7c87aa000f3bdf); only its name
+differs. The public ``adapted_rand`` adds the two input guards that PyTC master later added
+(PytorchConnectomics/pytorch_connectomics 82ad97d7, connectomics/metrics/segmentation_numpy.py):
+equal shapes, and no integer overflow in ``max(label) + 1``. Scores of valid inputs are unchanged.
 """
 
 import numpy as np
@@ -8,6 +13,28 @@ from scipy import sparse
 
 
 def adapted_rand(seg, gt, all_stats=False):
+    """Adapted Rand error of ``seg`` against ``gt`` (see ``_adapted_rand_20e8746``).
+
+    Raises ``ValueError`` when the shapes differ. Integer label arrays whose maximum is their
+    dtype's maximum are widened to int64 first, so ``max(label) + 1`` cannot wrap around.
+    """
+    seg = np.asarray(seg)
+    gt = np.asarray(gt)
+    if seg.shape != gt.shape:
+        raise ValueError(
+            f"seg and gt must have the same shape. Got seg.shape={seg.shape}, gt.shape={gt.shape}"
+        )
+    return _adapted_rand_20e8746(_widen_if_at_max(seg), _widen_if_at_max(gt), all_stats=all_stats)
+
+
+def _widen_if_at_max(labels):
+    small_int = np.issubdtype(labels.dtype, np.integer) and labels.dtype.itemsize < 8
+    if small_int and labels.size and np.amax(labels) == np.iinfo(labels.dtype).max:
+        return labels.astype(np.int64)
+    return labels
+
+
+def _adapted_rand_20e8746(seg, gt, all_stats=False):
     """Compute Adapted Rand error as defined by the SNEMI3D contest [1]
 
     Formula is given as 1 - the maximal F-score of the Rand index 

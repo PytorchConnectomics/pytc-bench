@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 
+from pytc_bench.metrics import rand
 from pytc_bench.metrics.rand import adapted_rand
 
 GOLDEN = [
@@ -29,3 +30,26 @@ def test_pytc_parity(parity_module):
         assert adapted_rand(seg, gt, all_stats=True) == reference.adapted_rand(
             seg, gt, all_stats=True
         )
+
+
+def test_core_is_unchanged_on_valid_input():
+    for seed in range(3):
+        seg, gt = _case(seed)
+        assert rand.adapted_rand(seg, gt, all_stats=True) == rand._adapted_rand_20e8746(
+            seg, gt, all_stats=True
+        )
+
+
+def test_shape_mismatch_raises():
+    with pytest.raises(ValueError, match="same shape"):
+        adapted_rand(np.ones((1, 2), np.int32), np.ones(2, np.int32))
+
+
+@pytest.mark.parametrize("dtype", [np.uint8, np.uint16])
+def test_label_at_dtype_max_does_not_overflow(dtype):
+    top = np.iinfo(dtype).max
+    labels = np.array([1, top, top, 1], dtype=dtype)
+    assert adapted_rand(labels, labels.copy()) == 0.0
+    swapped = np.where(labels == 1, top, 1).astype(dtype)
+    wide = adapted_rand(swapped.astype(np.int64), labels.astype(np.int64), all_stats=True)
+    assert adapted_rand(swapped, labels, all_stats=True) == wide

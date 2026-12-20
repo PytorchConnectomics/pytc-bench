@@ -10,21 +10,22 @@ from pytc_bench.metrics import rand
 from pytc_bench.metrics.regions import gc_snemi_crop
 
 
-def _function_text(path):
+def _function_body_text(path, name):
+    """Source text of the function ``name`` in ``path``, from its first body line on."""
     source = path.read_text()
     node = next(
-        n
-        for n in ast.parse(source).body
-        if isinstance(n, ast.FunctionDef) and n.name == "adapted_rand"
+        n for n in ast.parse(source).body if isinstance(n, ast.FunctionDef) and n.name == name
     )
-    return ast.get_source_segment(source, node).rstrip()
+    lines = source.splitlines()[node.body[0].lineno - 1 : node.end_lineno]
+    return "\n".join(lines).rstrip()
 
 
 def test_arand_source(inputs, require_parity):
     path = inputs / "refs/pytc_20e8746_evaluate.py"
     require_parity(path.exists(), f"Missing {path}")
     assert file_sha256(path) == "9f2ab23e98db4014cdd95a2f14004ed0e46071b7f79e93fe2d7c87aa000f3bdf"
-    assert _function_text(Path(rand.__file__)) == _function_text(path)
+    ours = _function_body_text(Path(rand.__file__), "_adapted_rand_20e8746")
+    assert ours == _function_body_text(path, "adapted_rand")
 
 
 @pytest.mark.parametrize("shape", [(100, 1024, 1024), (99, 93, 110), (5, 7, 7), (13, 40, 100)])
