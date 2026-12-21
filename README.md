@@ -215,6 +215,10 @@ The recorded pipeline used 16-way augmentation with per-crop normalization
 (`step3_tta16_percrop_export.py`), ABISS at 0.20 and two passes of the R6
 merge rule (`step3_decode_and_score.py`, run
 `XY_E1_tta16_percrop_t020__R6_unified_neck_or_mean_2pass`).
+
+Follow the [PyTC reproduction instructions](https://github.com/PytorchConnectomics/pytorch_connectomics/blob/61d1c3cba02b39b04051432241a9c3a602bc1a5b/docs/source/tutorials/neuron/snemi3d.rst)
+for the [single YAML](https://github.com/PytorchConnectomics/pytorch_connectomics/blob/61d1c3cba02b39b04051432241a9c3a602bc1a5b/tutorials/neuron_snemi/neuron_snemi.yaml),
+the pinned ABISS build and the command to generate `test-input.h5`.
 The model downloads cover the network only. The benchmark CLI continues
 to reserve test scoring for the external evaluator.
 
