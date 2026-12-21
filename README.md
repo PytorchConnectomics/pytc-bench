@@ -201,6 +201,23 @@ Packing preserves all voxels and the prediction dtype and does no upload.
 Training scores use the evaluator's default `gc` crop
 `[25:75, 97:928, 97:928]` in ZYX. Use `--region full` for the entire volume.
 
+### Recorded SNEMI3D result (2026-12-19)
+
+On the challenge test volume (card v1, ZYX crop `[25:75, 97:928, 97:928]`),
+the XY E1 run recorded **0.027302 adapted Rand error**, 0.976999 precision
+and 0.968435 recall. The run was selected from several configurations
+compared on this test volume. Treat it as a retrospective result.
+The `--split train` example above scores a different volume.
+
+The run used [MedNeXt-S EMA weights at step 16,000](https://huggingface.co/pytc/tutorial/tree/d30a3e9b212a59fc219bf2a72e727f0c48365a7c/neuron_snemi)
+with two in-plane levels. The network predicts 12 affinity logits.
+The recorded pipeline used 16-way augmentation with per-crop normalization
+(`step3_tta16_percrop_export.py`), ABISS at 0.20 and two passes of the R6
+merge rule (`step3_decode_and_score.py`, run
+`XY_E1_tta16_percrop_t020__R6_unified_neck_or_mean_2pass`).
+The model downloads cover the network only. The benchmark CLI continues
+to reserve test scoring for the external evaluator.
+
 ## Cards and tests
 
 `--json` works before or after a command. Exit codes are 0 for success,
