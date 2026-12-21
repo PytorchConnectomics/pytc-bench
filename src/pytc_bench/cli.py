@@ -77,11 +77,19 @@ def _parser() -> Parser:
     prediction = score.add_mutually_exclusive_group(required=True)
     prediction.add_argument("--pred", help="prediction HDF5 or directory of <volume>.h5 files")
     prediction.add_argument("--pred-lut", help="node-to-segment LUT HDF5")
+    compare = command(
+        "compare", "compare a fixed SNEMI prediction with an explicit local reference"
+    )
+    compare.add_argument("--pred", required=True, type=Path, help="full prediction HDF5")
+    compare.add_argument("--reference", required=True, type=Path, help="full reference HDF5")
+    compare.add_argument("--reference-key", default="main")
     pack = command("pack-submission", "write a full-volume submission")
     pack.add_argument("--pred", required=True, help="prediction HDF5")
-    for cmd in (score, pack):
+    for cmd in (score, compare, pack):
         cmd.add_argument("--pred-key", default="main")
-        cmd.add_argument("--out", required=cmd is pack)
+    score.add_argument("--out", help="receipt path")
+    compare.add_argument("--out", help="write the retrospective report to a new JSON file")
+    pack.add_argument("--out", required=True, help="submission HDF5 path")
     return parser
 
 
@@ -126,6 +134,17 @@ def _run(args):
         from .evaluate import export_nodes
 
         return export_nodes(card, args.split, args.out)
+    if args.command == "compare":
+        from .evaluate import compare
+
+        return compare(
+            card,
+            args.pred,
+            args.reference,
+            pred_key=args.pred_key,
+            reference_key=args.reference_key,
+            out=args.out,
+        )
     if args.command == "eval":
         from .evaluate import evaluate, receipt_path
 

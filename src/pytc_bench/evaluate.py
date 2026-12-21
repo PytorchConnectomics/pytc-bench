@@ -116,13 +116,69 @@ def _labels(card, volume, pred_path, pred_key, crop):
         raise ValueError("Predictions must use nonnegative instance IDs")
     if "are_vi" in card.eval.metrics:
         return array_sha256(pred), are_vi(truth[crop.slices()], pred[crop.slices()])
+    return array_sha256(pred), _arand_metrics(pred[crop.slices()], truth[crop.slices()])
+
+
+def _arand_metrics(pred, truth):
     with np.errstate(invalid="raise", divide="raise"):
-        stats = adapted_rand(pred[crop.slices()], truth[crop.slices()], all_stats=True)
+        stats = adapted_rand(pred, truth, all_stats=True)
     if not np.isfinite(stats).all():
         raise ValueError("Undefined adapted Rand score")
-    return array_sha256(pred), dict(
-        zip(("adapted_rand_error", "precision", "recall"), map(float, stats))
-    )
+    return dict(zip(("adapted_rand_error", "precision", "recall"), map(float, stats)))
+
+
+def compare(
+    card: Card,
+    pred_path: str | Path,
+    reference_path: str | Path,
+    *,
+    pred_key: str = "main",
+    reference_key: str = "main",
+    out: str | Path | None = None,
+) -> dict:
+    """Compare two caller-supplied files without resolving or scoring a dataset split."""
+    card.require_ready()
+    if card.id != "snemi" or not card.heldout or card.eval.metrics != ["arand"]:
+        raise PolicyError("Explicit reference comparison supports SNEMI only")
+    shape = card.heldout.submission.shape
+    region = card.eval.regions["gc"]
+    pred_path, reference_path = Path(pred_path), Path(reference_path)
+    with (
+        open_prediction(pred_path, pred_key, shape) as pred,
+        open_prediction(reference_path, reference_key, shape, role="reference") as truth,
+    ):
+        if pred.id == truth.id:
+            raise ValueError("Prediction and reference must be distinct datasets")
+        pred_crop = pred[region.slices()]
+        truth_crop = truth[region.slices()]
+    if pred_crop.min() < 0 or truth_crop.min() < 0:
+        raise ValueError("The comparison requires nonnegative instance IDs")
+    result = {
+        "schema": "pytc-bench.comparison/1",
+        "scope": "retrospective",
+        "dataset": f"{card.id}@{card.version}",
+        "region": "gc",
+        "zyx_slice": region.zyx_slice,
+        "pred_path": str(pred_path),
+        "pred_key": pred_key,
+        "pred_file_sha256": file_sha256(pred_path),
+        "reference_path": str(reference_path),
+        "reference_key": reference_key,
+        "reference_file_sha256": file_sha256(reference_path),
+        "metrics": _arand_metrics(pred_crop, truth_crop),
+        "pytc_bench_version": __version__,
+        "pytc_bench_git": _git_info(),
+        "utc": datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z"),
+    }
+    if out is not None:
+        path = Path(out)
+        if path.resolve() == (data_root() / "receipts/test-ledger.jsonl").resolve():
+            raise ValueError("Cannot write a comparison to the test ledger")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("x", encoding="utf-8") as stream:
+            json.dump(result, stream, allow_nan=False, indent=2)
+            stream.write("\n")
+    return result
 
 
 def _read_lut(path, key, size):

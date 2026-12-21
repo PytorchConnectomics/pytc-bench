@@ -52,10 +52,11 @@ ground truth and requires `eval --final`. Each successful test score appends
 a line to `$PYTC_BENCH_DATA/receipts/test-ledger.jsonl` (under the default root
 when unset). The receipt records the one-based `test_ledger_index`, including
 when `--out` selects a custom receipt file. Repeated test evaluations remain visible.
-A **heldout** role has hidden ground truth. Only its external evaluator can
-score it. Check the role even when the split name is `test`.
+A **heldout** role reserves official scoring for its external evaluator.
+`eval` refuses this role even with `--final`. Check the role even when the
+split name is `test`.
 
-Each CLI score saves a `pytc-bench.receipt/2` JSON file in the data root's
+Each `eval` score saves a `pytc-bench.receipt/2` JSON file in the data root's
 `receipts/` directory or at `--out PATH`. It includes the split role, prediction
 kind, hashes, region, scores, package version, Git state when available and UTC.
 
@@ -201,6 +202,31 @@ Packing preserves all voxels and the prediction dtype and does no upload.
 Training scores use the evaluator's default `gc` crop
 `[25:75, 97:928, 97:928]` in ZYX. Use `--region full` for the entire volume.
 
+### Compare a fixed segmentation with an explicit reference
+
+For a **retrospective comparison** with pytc-bench 0.2.0 or newer, supply two local HDF5 files. This
+example uses the output and data paths from the
+[PyTC tutorial](https://pytorchconnectomics.github.io/pytorch_connectomics/tutorials/neuron/snemi3d.html).
+
+```sh
+pytc-bench compare snemi \
+  --pred outputs/snemi-xy/test-input.h5 \
+  --reference datasets/SNEMI/test-labels.h5 \
+  --out outputs/snemi-xy/metrics.json
+```
+
+Both files must contain full-size integer labels shaped `[100, 1024, 1024]`
+in ZYX order. The default key is `main` in each file. Use `--pred-key`
+or `--reference-key` to change it. The command applies the card's `gc` crop
+and prints adapted Rand error, precision, recall and both file hashes as
+JSON. Optional `--out` saves the same report to a new file.
+
+`compare` never fetches labels or resolves a split. The user provides the
+reference, so the report has scope `retrospective` and makes no claim about
+the reference's origin. It creates no official receipt or leaderboard entry.
+Keep test labels out of model selection and use `pack-submission` for the
+external challenge.
+
 ### Recorded SNEMI3D result (2026-12-19)
 
 On the challenge test volume (card v1, ZYX crop `[25:75, 97:928, 97:928]`),
@@ -219,8 +245,7 @@ merge rule (`step3_decode_and_score.py`, run
 Follow the [PyTC reproduction instructions](https://github.com/PytorchConnectomics/pytorch_connectomics/blob/61d1c3cba02b39b04051432241a9c3a602bc1a5b/docs/source/tutorials/neuron/snemi3d.rst)
 for the [single YAML](https://github.com/PytorchConnectomics/pytorch_connectomics/blob/61d1c3cba02b39b04051432241a9c3a602bc1a5b/tutorials/neuron_snemi/neuron_snemi.yaml),
 the pinned ABISS build and the command to generate `test-input.h5`.
-The model downloads cover the network only. The benchmark CLI continues
-to reserve test scoring for the external evaluator.
+The model downloads cover the network only.
 
 ## Cards and tests
 

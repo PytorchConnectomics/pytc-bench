@@ -11,13 +11,13 @@ from .hashing import array_sha256, file_sha256
 
 
 @contextmanager
-def open_prediction(path: str | Path, key: str, shape: list[int]):
+def open_prediction(path: str | Path, key: str, shape: list[int], *, role: str = "prediction"):
     with h5py.File(path, "r") as src:
         data = src[key]
         if not isinstance(data, h5py.Dataset) or list(data.shape) != shape:
-            raise ValueError(f"Expected prediction shape {shape} under key {key!r}")
+            raise ValueError(f"Expected {role} shape {shape} under key {key!r}")
         if not np.issubdtype(data.dtype, np.integer):
-            raise ValueError(f"Expected integer prediction, got {data.dtype}")
+            raise ValueError(f"Expected integer {role}, got {data.dtype}")
         yield data
 
 
