@@ -1,5 +1,6 @@
 """Read integer segmentations and package full-volume HDF5 submissions."""
 
+from contextlib import contextmanager
 from pathlib import Path
 
 import h5py
@@ -9,13 +10,19 @@ from .card import Card
 from .hashing import array_sha256, file_sha256
 
 
-def read_prediction(path: str | Path, key: str, shape: list[int]) -> np.ndarray:
+@contextmanager
+def open_prediction(path: str | Path, key: str, shape: list[int]):
     with h5py.File(path, "r") as src:
         data = src[key]
         if not isinstance(data, h5py.Dataset) or list(data.shape) != shape:
             raise ValueError(f"Expected prediction shape {shape} under key {key!r}")
         if not np.issubdtype(data.dtype, np.integer):
             raise ValueError(f"Expected integer prediction, got {data.dtype}")
+        yield data
+
+
+def read_prediction(path: str | Path, key: str, shape: list[int]) -> np.ndarray:
+    with open_prediction(path, key, shape) as data:
         return data[()]
 
 

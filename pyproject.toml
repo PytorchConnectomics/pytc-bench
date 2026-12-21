@@ -16,6 +16,7 @@ erl = [
     "networkx",
 ]
 prepare = ["tifffile"]
+nisb = ["numcodecs", "networkx"]
 test = ["pytest"]
 
 [project.scripts]
@@ -25,7 +26,7 @@ pytc-bench = "pytc_bench.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-pytc_bench = ["datasets/*/card.yaml"]
+pytc_bench = ["datasets/*/card.yaml", "datasets/*/objects/*.json.gz"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

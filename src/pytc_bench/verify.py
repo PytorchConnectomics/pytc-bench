@@ -6,7 +6,7 @@ from pathlib import Path
 
 import h5py
 
-from .card import Card, RemoteField, validate_volume
+from .card import Card, RemoteField, validate_volume, validate_voxel_size
 from .errors import IntegrityError
 from .hashing import array_sha256, file_sha256, skeleton_sha256
 from .layout import dataset_dir
@@ -28,7 +28,7 @@ def _measure_file(path: Path) -> dict:
         return {
             "shape": list(data.shape),
             "dtype": str(data.dtype),
-            "array_sha256": array_sha256(data[()]),
+            "array_sha256": array_sha256(data),
         }
 
 
@@ -37,8 +37,10 @@ def _metadata(directory: Path) -> dict:
     if not path.exists():
         return {}
     meta = json.loads(path.read_text())
-    if not isinstance(meta, dict) or meta.keys() - {"offset_zyx", "ignore_value"}:
+    if not isinstance(meta, dict) or meta.keys() - {"offset_zyx", "ignore_value", "voxel_size_nm"}:
         raise IntegrityError(f"{path}: invalid volume metadata")
+    if "voxel_size_nm" in meta:
+        validate_voxel_size(meta["voxel_size_nm"], str(path) + ".voxel_size_nm", placeholders=False)
     ignores = meta.get("ignore_value", {})
     if not isinstance(ignores, dict) or any(
         key not in ("image", "label", "mask") or type(value) is not int
@@ -65,7 +67,10 @@ def measure_volumes(card: Card, directory: Path) -> dict:
         if name in card.volumes:
             volume = card.volumes[name]
             if volume.voxel_size_nm is not None:
-                meta["voxel_size_nm"] = volume.voxel_size_nm
+                resolution = meta.setdefault("voxel_size_nm", volume.voxel_size_nm)
+                for axis, value in volume.voxel_size_nm.items():
+                    if value != "FILL:" and resolution[axis] != value:
+                        raise IntegrityError(f"{folder}: voxel_size_nm mismatch")
             fields.update(
                 (key, asdict(field))
                 for key, field in volume.fields.items()
@@ -80,6 +85,12 @@ def measure_volumes(card: Card, directory: Path) -> dict:
             fields[path.stem] = field
         if ignores:
             raise IntegrityError(f"{folder}: ignore_value for missing array")
+        if card.voxel_size_nm is None and "voxel_size_nm" not in meta:
+            raise IntegrityError(f"{folder}: missing voxel_size_nm")
+        if "voxel_size_nm" in meta:
+            validate_voxel_size(
+                meta["voxel_size_nm"], f"{folder}.voxel_size_nm", placeholders=False
+            )
         volumes[name] = {"fields": fields, **meta}
         validate_volume(volumes[name], f"volumes.{name}")
     if not volumes:
@@ -98,14 +109,17 @@ def _fields(card: Card, volumes):
             expected["source_sha256"] = {src.name: src.sha256 for src in card.sources}
             if volume.offset_zyx is not None:
                 expected["offset_zyx"] = volume.offset_zyx
+            if volume.voxel_size_nm is not None:
+                expected["voxel_size_nm"] = volume.voxel_size_nm
             yield f"{name}/{field.file}", expected
 
 
 def _check_content(path, expected):
     measured = _measure_file(path)
     meta = _metadata(path.parent)
-    if "offset_zyx" in meta:
-        measured["offset_zyx"] = meta["offset_zyx"]
+    for key in ("offset_zyx", "voxel_size_nm"):
+        if key in meta:
+            measured[key] = meta[key]
     if path.stem in meta.get("ignore_value", {}):
         measured["ignore_value"] = meta["ignore_value"][path.stem]
     for key, value in measured.items():
@@ -154,7 +168,7 @@ def verify_dataset(card: Card, deep: bool = True, *, volumes: list[str] | None =
                 raise IntegrityError("file_sha256 mismatch")
             if deep:
                 _check_content(path, expected)
-            for key in expected.keys() | {"offset_zyx", "ignore_value"}:
+            for key in expected.keys() | {"offset_zyx", "ignore_value", "voxel_size_nm"}:
                 if record.get(key) != expected.get(key):
                     raise IntegrityError(f"manifest {key} mismatch")
             results[relative] = {**record, "ok": True}

@@ -1,5 +1,4 @@
 import os
-from dataclasses import asdict
 
 import pytest
 import yaml
@@ -11,7 +10,11 @@ def test_packaged_cards():
     cards = discover_cards()
     assert set(cards) == {"snemi", "emneuron", "nisb_base", "zebrafinch"}
     assert cards["snemi"].status == "ready"
-    assert cards["emneuron"].status == cards["nisb_base"].status == "draft"
+    for name in ("emneuron", "nisb_base"):
+        card = cards[name]
+        assert card.status == ("draft" if "FILL:" in str(card.to_dict()) else "ready")
+        assert card.prepare and card.card_dir.name == name
+        assert set(card.volumes) == {v for split in card.splits.values() for v in split.volumes}
     assert cards["nisb_base"].voxel_size_nm == {"z": 20, "y": 9, "x": 9}
     assert cards["nisb_base"].splits["test"].role == "test"
     assert cards["snemi"].version == 1
@@ -28,7 +31,7 @@ def test_packaged_cards():
 
 @pytest.fixture
 def raw():
-    return asdict(get_card("snemi"))
+    return get_card("snemi").to_dict()
 
 
 @pytest.mark.parametrize("field", ["label", "skeleton"])
@@ -107,7 +110,7 @@ def test_unpinned_url(raw, ref, with_hf):
 def test_duplicate_ids_across_extra_roots(tiny, tmp_path, monkeypatch):
     path = tmp_path / "tiny"
     path.mkdir()
-    (path / "card.yaml").write_text(yaml.safe_dump(asdict(tiny)))
+    (path / "card.yaml").write_text(yaml.safe_dump(tiny.to_dict()))
     monkeypatch.setenv(
         "PYTC_BENCH_CARDS", os.environ["PYTC_BENCH_CARDS"] + os.pathsep + str(tmp_path)
     )
@@ -117,7 +120,7 @@ def test_duplicate_ids_across_extra_roots(tiny, tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("thresholds", [[], [0, 0], [-1], [1.5], [False], ["FILL:"]])
 def test_invalid_thresholds(tiny, thresholds):
-    raw = asdict(get_card("branches"))
+    raw = get_card("branches").to_dict()
     raw["eval"]["nerl"]["merge_thresholds"] = thresholds
     with pytest.raises(CardError, match="merge_thresholds"):
         validate_card(raw)
@@ -139,7 +142,39 @@ def test_invalid_thresholds(tiny, thresholds):
     ],
 )
 def test_invalid_skeleton_or_remote(tiny, change, match):
-    raw = asdict(get_card("branches"))
+    raw = get_card("branches").to_dict()
     change(raw["volumes"]["public"]["fields"])
     with pytest.raises(CardError, match=match):
         validate_card(raw)
+
+
+def test_mixed_resolutions(raw):
+    resolution = raw["voxel_size_nm"]
+    raw["voxel_size_nm"] = None
+    raw["eval"]["metrics"] = ["are_vi"]
+    raw["volumes"]["train"]["voxel_size_nm"] = resolution
+    with pytest.raises(CardError, match="volumes.test.voxel_size_nm"):
+        validate_card(raw)
+    raw["volumes"]["test"]["voxel_size_nm"] = dict(resolution, z=60)
+    assert validate_card(raw).resolution("test")["z"] == 60
+    raw["eval"]["ignore_label"] = 1
+    with pytest.raises(CardError, match="ignore_label"):
+        validate_card(raw)
+
+
+def test_objects_source_schema(raw):
+    src = raw["sources"][0]
+    src.update(objects="objects/train.json.gz")
+    with pytest.raises(CardError, match="cannot combine"):
+        validate_card(raw)
+    del src["hf"]
+    for url in ("file:///tmp/", "http://example.org/", "https://example.org/no-slash"):
+        src.update(url=url)
+        with pytest.raises(CardError, match="HTTPS"):
+            validate_card(raw)
+    src.update(url="https://example.org/")
+    assert validate_card(raw).sources[0].objects == "objects/train.json.gz"
+    for value in ("../train.gz", "/abs", "a\\b", "a//b", "a/./x"):
+        src.update(objects=value)
+        with pytest.raises(CardError, match="objects"):
+            validate_card(raw)

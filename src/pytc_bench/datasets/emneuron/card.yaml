@@ -1,43 +1,4650 @@
-# torch-em torch_em/data/datasets/electron_microscopy/emneuron.py (archives, paper)
-# PyTC scripts/prepare_emneuron.py and tutorials/neuron_segneuron/dataset.yaml
-# Resolutions vary by source (6–9 nm XY, 8–50 nm Z). Verify each volume.
+# PyTC scripts/prepare_emneuron.py at 1598f3a19f89f9ffd95bd5f063534959cb026a5d.
+# SegNeuron Table 1 and section 3, run D mapping by labeled voxels (2026-12-20).
+# The CREMI-sstem resolution is inferred from FAFB by elimination. Counts differ.
 id: emneuron
 version: 1
-status: draft
+status: ready
 title: EMNeuron (SegNeuron)
-license: 'FILL:'
-citation: https://papers.miccai.org/miccai-2024/677-Paper0518.html
-voxel_size_nm: &resolution {z: 'FILL:', y: 'FILL:', x: 'FILL:'}
+license: MIT
+citation: https://papers.miccai.org/miccai-2024/paper/0518_paper.pdf
+voxel_size_nm: null
 sources:
-  - name: labeled.rar
-    url: 'FILL:'
-    sha256: 'FILL:'
-    size: 'FILL:'
-    hf: {repo: yanchaoz/EMNeuron, repo_type: dataset, revision: 'FILL:', path: labeled.rar}
-  - name: valid.rar
-    url: 'FILL:'
-    sha256: 'FILL:'
-    size: 'FILL:'
-    hf: {repo: yanchaoz/EMNeuron, repo_type: dataset, revision: 'FILL:', path: valid.rar}
-prepare: null
+- name: labeled.rar
+  url: https://huggingface.co/datasets/yanchaoz/EMNeuron/resolve/62df92b933550cc2a5d3849fe8543191c356f2d4/labeled.rar
+  sha256: 966daa6048a22d2647efbe82f53b2a17fa09047c00a942a4101b724260fc1880
+  size: 2345568740
+  hf: {repo: yanchaoz/EMNeuron, repo_type: dataset, revision: 62df92b933550cc2a5d3849fe8543191c356f2d4, path: labeled.rar}
+- name: valid.rar
+  url: https://huggingface.co/datasets/yanchaoz/EMNeuron/resolve/62df92b933550cc2a5d3849fe8543191c356f2d4/valid.rar
+  sha256: a3f30ae39deb84488c8a9eafc0edfa539d4ea2628fe7e464a6636b83695fd3c2
+  size: 593571609
+  hf: {repo: yanchaoz/EMNeuron, repo_type: dataset, revision: 62df92b933550cc2a5d3849fe8543191c356f2d4, path: valid.rar}
+prepare: pytc_bench.datasets.emneuron.prepare.prepare
 volumes:
-  FAFB-1: &volume
-    voxel_size_nm: *resolution
+  FAFB-1:
     fields:
-      image: {file: image.h5, shape: 'FILL:', dtype: 'FILL:', array_sha256: 'FILL:'}
-      label: {file: label.h5, shape: 'FILL:', dtype: 'FILL:', array_sha256: 'FILL:'}
-  FAFB-2: *volume
-  FIB25-1: *volume
-  FIB25-2: *volume
-  Kstr: *volume
-  Harris: *volume
-  Ionsem: *volume
-  MicronsB: *volume
+      image:
+        file: image.h5
+        shape: [100, 1024, 1024]
+        dtype: uint8
+        array_sha256: bdacf6896dc524e19bdd461e1f7a0bdd3a5157aab0683a2a681c24760d46458b
+      label:
+        file: label.h5
+        shape: [100, 1024, 1024]
+        dtype: int32
+        array_sha256: 0a382a32f90ae4ea6e76b5afd0b5fc383d36a2f8f211c4d06d6ec9c32d6015f9
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  FAFB-2:
+    fields:
+      image:
+        file: image.h5
+        shape: [100, 1024, 1024]
+        dtype: uint8
+        array_sha256: 9fe4c9280439d4d9ef8e8bc943c32c6aa600a7e8f29a64b2fc627b5289e60e7c
+      label:
+        file: label.h5
+        shape: [100, 1024, 1024]
+        dtype: int32
+        array_sha256: da15daa74e24e0a5cbbe61a25c87a42c7cfb58011ddc5bc752391fd54f1c5754
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  FIB25-1:
+    fields:
+      image:
+        file: image.h5
+        shape: [250, 250, 250]
+        dtype: uint8
+        array_sha256: 86a1a6ae75aa40b0809f8b9c9e5556a0145a3f6d7e6812e0041715bfbf589fc4
+      label:
+        file: label.h5
+        shape: [250, 250, 250]
+        dtype: int32
+        array_sha256: 7a701d58a4e12651425a0dabf9b8f578017b01118a74e1c6ca4771e41d134d8a
+    voxel_size_nm: {z: 8, y: 8, x: 8}
+  FIB25-2:
+    fields:
+      image:
+        file: image.h5
+        shape: [250, 250, 250]
+        dtype: uint8
+        array_sha256: c7ad1191e6f5fadc921c11c75d61165760357abc0343dff1ab26c6e1b1ec91f4
+      label:
+        file: label.h5
+        shape: [250, 250, 250]
+        dtype: int32
+        array_sha256: 4aab550778d85cba8a93a6ff44d6f7abf41f8456ec43549749951a983a26f4e7
+    voxel_size_nm: {z: 8, y: 8, x: 8}
+  Harris:
+    fields:
+      image:
+        file: image.h5
+        shape: [101, 512, 512]
+        dtype: uint8
+        array_sha256: 40f9d698efc77f2e0d88447977f525b59597e4eae45b1707f50a6c63bb191388
+      label:
+        file: label.h5
+        shape: [101, 512, 512]
+        dtype: int32
+        array_sha256: 5f8b7f6ed50b962b502af20eed68dd66b88fed778bd05f75746039217bbaffa5
+    voxel_size_nm: {z: 50, y: 6, x: 6}
+  Ionsem:
+    fields:
+      image:
+        file: image.h5
+        shape: [30, 1000, 1000]
+        dtype: uint8
+        array_sha256: ede3de02e13e26831e195ff067592fd953f6722aa15fd053f063e93f0405450d
+      label:
+        file: label.h5
+        shape: [30, 1000, 1000]
+        dtype: int32
+        array_sha256: f7814a0a6e36b2498cdc37cb3041a76e7de2ac209219585261721b15a78a74db
+    voxel_size_nm: {z: 20, y: 8, x: 8}
+  Kstr:
+    fields:
+      image:
+        file: image.h5
+        shape: [100, 1024, 1024]
+        dtype: uint8
+        array_sha256: 7a4286cc423ef96e9e425847c8251512bb00e3fc340c492fcd8c733bde927587
+      label:
+        file: label.h5
+        shape: [100, 1024, 1024]
+        dtype: int32
+        array_sha256: 5d8d9fdc78c32c33f0a7b503dbe3d402c2da5efb3ba52d911a5e192e7529b2a3
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  MicronsB:
+    fields:
+      image:
+        file: image.h5
+        shape: [72, 512, 512]
+        dtype: uint8
+        array_sha256: ec5dc239272a2e69ea3d4fe511aa318cff2a3a503efd904a0a123da3a85b4b36
+      label:
+        file: label.h5
+        shape: [72, 512, 512]
+        dtype: int32
+        array_sha256: 4f3a028d84a911d25d588a24782bedf0a34df32972214dcd7abfa3188af25605
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_h_v00_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: a675d3cda696ebe2dfad5dbc36dacd9a010e001374cd2fb427f6019fd97860ad
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 0f2c6148d0e3997d4d7cd88bedc0e38ed0b5deced99bebef8720ad11303850f2
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v00_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 0bc3322826d1e17c831d65d1a7b206f97731a359a7e99d63829ff40438d27dc0
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 7a9f328da4fdb753c043e155b4cc0cb3a381ad5ab4eb0b7525066b93d7c4a953
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v00_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: f4b58c7cf5ae08218f6860643869ba1f0232d4272533583946e7503c7cbedc27
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: ba0393e44eac001fcd9288eab285e5e0ad0857793bed9751b87f88c6da30f4ba
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v00_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 0a1560428436f3835ab19aa0b18cd613ea2c6ffe707a8ebdf1174c096f014b01
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 392864d7f0593ca940385769d24d7a2abdc6607d592355887c29f2ff8ee12d3e
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v01_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: e0ecd18b142286d74854a4b69a428c10f26ebecb18faf11687bcb7e4d55db69c
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: c551a72939b43761285eb829f73bb50caa0dd9d8db1fc8f59b55672572ff6196
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v01_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: b733850878e0a1c5be68de6c96b4a75b3686734749a0c74e44bb3df98606e772
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 2d9dc0a87fc5ab2eb1c9e6e9e37d4743c4ab20062bcae979b42871e40e622275
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v01_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: e4ea725a25625191556040727de25e5ffa0bb6d9e906eddc4bcf0fdd72d761b5
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 7eedf4947dd2b6d2b07382047ca6491148f179e75c145e7696445a260b2f97d3
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v01_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 307c922e178d3c57d7e7cc4270d26af70397aba44d297dcd90962dd5367cc389
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 2fb9154dc781880a3a4e2c241623bc3455b7ff5b7d96285168cafeb7669daa75
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v02_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: c6ac18b7d6a9de67f312650a9b1e1970c331905c9b50b130c24f6cd219e976b9
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: f1bd80d7c2ce795dd5ee579153498f61fd8d914d0335393d2f0baa50c14520bd
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v02_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 6ae98f7e3eefbf88d139a3a059cd31a9e1dee69dc33dc9cc4ad6be5d6419263c
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 629e5813e8e94fb7d77518f3a67b44074b20965ffe7014f779214b4a326f9a70
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v02_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: e85d4677e03ac99f51e44a676c7bfa4ebd13314f45f7dc564265be1fe1171af5
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 6079d7c474162d3dca4841a36c5702e26ea3cceae8f5f3098f8bf8b3a5e9d9dc
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v02_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: ffff4574ec8ec0c575d171423c8667a6e67b3d90d9576e672b98298ad86cbf80
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 9d381537820c81c52861c50811fae3b365f239df8dac0c30fce6be190ffef32f
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v03_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: e71858ed92a5883bbc1a95547591aab8db788c836c8d1874c87c7b13cf403202
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 42ad8eae54b75e91050e78c90b3d82e11d035d214218da754df7a453ea8f8749
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v03_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 72f28ed77364e167d6ae2b5b8214684ab6247c1514e5a9e0c29cc7df060243d9
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: f767ffea53ebb285f92f2d388d2bf608395f8bed251f5704f1c7a597b75367be
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v03_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 9d5dc9efa4f6aef9864efb6b4f1d9f944f4023744a6e06582648a413472950af
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: c8de8ce5064e4a5ce8c59ccb7bca1aa8adf73efa5a3ce029ab28fff5929504eb
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v03_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 4f439f211be4c2f2e9085556c8845d6b50996a336b213ed8aae293ae609420b7
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: d72994ec3ef0fe140b81c06c74d3dc98a3897df90c03cc007f0c391b0f6b7c69
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v04_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 5cdc45e2bbea978fe515b48f637dc6e7d65cd3e75496769df850ebae3134f9c2
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 9987b23769ff74a2c302d63885c2ac82b3e3aa934a217d3eac5ab6ae22005b56
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v04_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: f0013842066900385ef2ce171cc70a77411437a155670e91522eb70ba3beaf62
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: f121b88cd1ff2de20b53436bef0f3df29f265cfbb45df2b63948600ab07cc1ce
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v04_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 30e49ac6650de65f6272e5fd01fa8a8d7c6966b51a06ba9404dd9356a5ccd53e
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: a7816e7c018102ca2209fda7f49caf0b3f60480b741d2fbb470155f05080c312
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v04_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 8a8221622a8e801f819321eae8e997c669bfc60107d4f0b317df612083c23960
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 532a607cbb8384a4418f8c2b7c5323972eec5175d741adf40f28a25969e374c8
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v05_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 191c0a62b6a557fd206ba692062034fc1b52071c44c6030df5d392034fd297a7
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 28ad675a976c052d7b5be9d642e49a94db8c081440e55a3db14f8d14eb9262a9
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v05_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 28a9d98cfd26381bda68b795b047a580d96de226e4dfe286872546b45f4cdf77
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: f43f43420e27ff95112e487a9b38ee21879de148636943ee6450829a76e9f883
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v05_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: e24d776daf2c1df82e75505c44f563bd2a361bf2d8da0b81bec6d9a37382f2d7
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: e3aefb0565f8d71c186d6a9ae520764292bda1c581a0637d42d0b614b5bb5382
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v05_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 9a9abab7a397b5f179d5158cc5c39985c8feb26b1153047b5bb3a4604171cd8d
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: d4a138bdaf5e2d58f62221379b94c0990f838fac6658e22d3f582a4fa809c24a
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v06_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 792f083a975488d24e2516117c1a23ab380ca09dca4e609437df18c5a68ac1bf
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 8cb2ab87e4ebe31ab7c8385407925644cbf402e57e4744464bf60f61f586ab27
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v06_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: cb7ece11f1f495c8e1f72f02bf2b328ae48ad15881fb857b7d79767c2ef4b6a8
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 3d857fa068eb988423d04787f5d5de384326eefcd129d1bf8854265b208c534f
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v06_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 8ef5bf1a446d05480d25814494db0391a5b977fa642ef0d9126da1ef9b296c08
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 9affc30790b48051613e5d0d2fbbf2c0349a39e25b27ab5788d5b01bb6aeda7c
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v06_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: b6ccf7f452581cf08d1be9a785c91a3709f58554803841dc73bfb30b049664de
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 866cc45d5feed204012eb6699c87a4b8a46671beed1270b38df521f039dbc715
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v07_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 66e4cc045736f2a84ca3c88e32ff7ed36c06964088bc3056aaf858d5139e22b5
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 162374c52c16f2f167d9f29ff88d0351894aa472453ca3e7ada81087181423ff
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v07_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 1438fdcdb738228ab81bbbccbc89a19cd810acc3f6fa2e8c751be1438ad68432
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 7fd606c8852e97332e67a00082f1c2576c894a66c13091473a115f2d2ba4536e
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v07_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: a6825367363226cc1050d2bea7289c9da21b7aa36ee810bd378a2862eee3be36
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 260a587b035c170734777da253597a1c0774a12335196f9feb3b3fb080d68f71
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v07_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: ae151bec5b59ab4066db73fba3f6139881472768418b39d22950aa72939fca07
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: c9da93e4c1b51cb5190019d9084b477579e72f7db6d1c56772bfc530d3d16e8f
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v08_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: a3b3db92013f60881da4f4cbae61a58fe90888e3f1211ec6b1843860ed8d5bf6
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 98c43e8cf1463b9a72834b7c20faed8689e4cdaec11b1abe25afc9c0b1946966
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v08_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: a3c9baec106bbcd1284259d88e54dda8e50aed286b00956891d36cc4e1c79b3d
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: eeb2edd5f9675c801f82a099b86f15ded0f6c907e4a779496c802aaeb143ec59
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v08_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 0358aa3e858a396f23eac340c34c799c1c3378e93962ef07f2c7efe62f605144
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 852d3491ea825dda5e049d39c857f99e8a5e1317ef3520f8fd8bdfb85ea841e1
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_h_v08_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: d95c570ab149c012b98c892f7dd0260595583e484ad053403c791f22c77ee8ff
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 18aeaadf27c904ad9c8f085f9c5e287671f858f3b4dad5b072a93eabbaa6291d
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  axonem_m_v00_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: fdea3b2556cefc30f6633e51e19c2d58f1c1688fc73a751ab834bd115b1c838a
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 7bcd3ae1a72661e687a29a49d2a7f115e4b3a12be08d6b971b33fb6678c9b68e
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v00_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: a0eac8edfdca85582b63df87ba18a7fe82be551d7eba1829baad481599bea68e
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 7bcd3ae1a72661e687a29a49d2a7f115e4b3a12be08d6b971b33fb6678c9b68e
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v00_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 9979f1eeab4a0b2d609428e4b64ed295b054475a97547f7569761ba0cef4b854
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 7bcd3ae1a72661e687a29a49d2a7f115e4b3a12be08d6b971b33fb6678c9b68e
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v00_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 4ba9c249226230ff60679a686331184385460f3d3a6519728f9527660b6cd700
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 7bcd3ae1a72661e687a29a49d2a7f115e4b3a12be08d6b971b33fb6678c9b68e
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v01_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 190f578ef1e052b034766d494597bd9003354f9018e90398b18683af115d6e06
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 1fa0e034b4ae5e7fb9be1c8f0a45f7335624e0e28e0c8e0904582a335ec37233
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v01_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 29aa0ddf1f356b6e1de23fdf0d45b286c4535641aef052a124343aa609b5d50d
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: ef344bb21109873fb1579bd780a42a2c3230dc5a57a341b39e26adf98dcd4d53
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v01_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 698bce70a4c66ef1b8155b6f6e0bb0719457a5a678c326e30690e00a543f2a54
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 46255f180d39543382f4a1b64e833f2613b04285a8fc620a29f0e408953a94de
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v01_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 5fcdb6fda98bae5eda1c0db3ee77e6010c444244af8b3364264a9b862b3ed4b0
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 34f72d632c8723552bc69a08219529b12dedf4198e146b0012bc16c9131c53c8
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v02_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: b580d1385b61b0fc408e9733938fc7e3ff4f0033452aae933b38b51ece946590
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 4173be07050a6a3d592ec07212dce32358da111d05ebbec4be4bac2887c49f29
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v02_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: c0474ce24f0c25d018f98a30e1d9308c932fb0be029d432f9ef48b261aa01a09
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 806d8de14bd47cba22be9bc83d4b81ae6dc3e207b69db262801deb0144df21ec
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v02_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 611ee2a5df5bea8e2435e290cfe12b3f53f8626412c091d335c94d33c02a3ca2
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 5b7314b3692aed28b57262c4654d26403ad5ecd62392deb4840804d39c5ebd88
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v02_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: d946dc65faa45cd5a7c47aa63f66e336953b35e33d8b958f2f891bd1a88c4104
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 08ef24421238c572a10899d1f8eb1b10304e3b46c6ad869c8491d30237a0037f
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v03_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 7473cdc88183d35263d68b5f6df9b9dbd81d172fe3c15220989d8ac239834533
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 10f74481cccbd41bbf4faf580f3017bcb138c63e342e55275af908974a2138a2
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v03_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 47bbe559ec41df775a7796e94cee726a3dde07e521faed56caa797ba7c21b51d
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 4568a2683dfdedd1c9e398b8debc47fbec3f429fd6d1fd4664191533082fb621
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v03_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 7dc1c3bd56f15b257dcbe41c7b49faae61c127eac47c263e1f6d453b5802f2e4
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 9039235d7b801d12739d51037c4e60e5252ab9946ad2fbe7b03e5a2b2183acd8
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v03_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: ceb10d08db45cd5e2165319c51f3abc8ea6576683caf9012852fa2f15d72c5ac
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: f36d386cbd5c7fc4533d9d232a0de32db0624c667640892d8a64ad4d0237c4c4
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v04_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 69643634579f1698e73aa4dbda9ed5e0c62c4d805456bf06a3321a41ad47ef50
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: ebacd9601be5ca14102b544390009fef5f79be6ab81dd3765c33acd36cb5406b
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v04_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: cb296b926861b60f996ddd9a76c62e8df054ba181c5b419b8769b4a4d9372ae4
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 7bf15cd6fa9edef772db7b9f635cd24bfe9706d75dc623b5bb388e7446a38a43
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v04_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 0c5f0897b22c9fa6ef34ed8f1487f31d15686fd0beca577dadb4c75997f0b12a
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 641cbd649e0c377c5660dd0d0e889566f95cd4e76ea738906548b1724f7f24df
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v04_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 6493ee082aadc5ad7f8a176015720f997f1c05dd8a8181e00beff6193babd3ef
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 0654f65aa93f83dfeefa61d08b489312526f2fd0933d483ca5dc96d06b3f353f
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v05_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [49, 256, 256]
+        dtype: uint8
+        array_sha256: cd4eee74351c60b66cb259fe7e62a4c6947c5b3188329caf039c50b8dbbd6e94
+      label:
+        file: label.h5
+        shape: [49, 256, 256]
+        dtype: int32
+        array_sha256: 57439776d548182d2c1bef45b8f1f983b73cddebb678bf73f19ff8b40746bfce
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v05_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [49, 256, 256]
+        dtype: uint8
+        array_sha256: 15146235158c4da325ffa25f1ea527aa128d1ac61136e24e902186fb7ba9b4a4
+      label:
+        file: label.h5
+        shape: [49, 256, 256]
+        dtype: int32
+        array_sha256: e39a8a2ac959e0abac805828eb7b3739536c070d52c7cbd9714c3ab8257124a4
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v05_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [49, 256, 256]
+        dtype: uint8
+        array_sha256: 02cab9a6faa8ac9efbf64967a8cc61f27f0b4235205bafeda66f4eadfc29f6d7
+      label:
+        file: label.h5
+        shape: [49, 256, 256]
+        dtype: int32
+        array_sha256: 7eedb242c1b40d91e8497a9ff6f4e02e75ac33b96ea368f8fed562ec52bf2919
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v05_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [49, 256, 256]
+        dtype: uint8
+        array_sha256: 99dc46f9f6ac41e72ce2935efe8f457fd68d8d2b86e8433e93eb61455d0f31d3
+      label:
+        file: label.h5
+        shape: [49, 256, 256]
+        dtype: int32
+        array_sha256: cc5a46ecb5877859406d64c54031674b1617536beff56841cbde23a94a4b7ed9
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v06_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [49, 256, 256]
+        dtype: uint8
+        array_sha256: 0629edadbc21209af38547a460302c4e7fd89dfd80f203791361c2181a767ee1
+      label:
+        file: label.h5
+        shape: [49, 256, 256]
+        dtype: int32
+        array_sha256: 3f8761b904dff75eeee09f4ce88315800abc1f3b2425ac091a93c8796d518891
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v06_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [49, 256, 256]
+        dtype: uint8
+        array_sha256: 2a0aebe53ab0d7e8a517e4a2d3dd5365ca7fc491c6e8ba83f921759d6a24fcb4
+      label:
+        file: label.h5
+        shape: [49, 256, 256]
+        dtype: int32
+        array_sha256: 30ff72d2c47da79399b786fada71e6ecdf1db6c0b926c448f1869e1a6ace1c6c
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v06_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [49, 256, 256]
+        dtype: uint8
+        array_sha256: 5fc615ecef5d87aae19e691e60773285303bcac08921fe5110a381f9c7eecd46
+      label:
+        file: label.h5
+        shape: [49, 256, 256]
+        dtype: int32
+        array_sha256: 3488871f133246c24b8ad6d19452453f70978a293fb19d02f53d4dc521934ec0
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v06_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [49, 256, 256]
+        dtype: uint8
+        array_sha256: f88fa0cc27cee0cdefa207c2d8c381325204f592e8f67f313615249f8bac2716
+      label:
+        file: label.h5
+        shape: [49, 256, 256]
+        dtype: int32
+        array_sha256: 2da578438fa3d019de778f26f2db5346f8ea59f09f324b86780ea64f6b0daaa6
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v07_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [49, 256, 256]
+        dtype: uint8
+        array_sha256: 8d061f55a700ad5411e73be84146e7f424a76f745efae206d26860d0c490ca21
+      label:
+        file: label.h5
+        shape: [49, 256, 256]
+        dtype: int32
+        array_sha256: f1f8018f9147717895eb098f169a2a01b4e8d8067f158540543dd08d548043a4
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v07_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [49, 256, 256]
+        dtype: uint8
+        array_sha256: fe04902bd82bc704e6c43959bf9d2876c44ef45ab23d2e5bec5471f6aad93566
+      label:
+        file: label.h5
+        shape: [49, 256, 256]
+        dtype: int32
+        array_sha256: 3438aa215a887e9854bcd317f7b6b6b86edcbcd330c681d589783c3b1a3f1345
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v07_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [49, 256, 256]
+        dtype: uint8
+        array_sha256: 66a6a05c4157cb956b1e63fda4ee9c2e9146bcc80a425d37984905edc35eb4dc
+      label:
+        file: label.h5
+        shape: [49, 256, 256]
+        dtype: int32
+        array_sha256: 71cc23ed0e5267f0206ac4e42147862e3739194f08675aff267e0a1beeb8bb60
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v07_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [49, 256, 256]
+        dtype: uint8
+        array_sha256: a24e23f8ee85e05c19d1e4ec88c0e35e8ba9aa6cf87d1cd9cdde07b8665c3f0b
+      label:
+        file: label.h5
+        shape: [49, 256, 256]
+        dtype: int32
+        array_sha256: 3b1ecd1f57acda02d8086ebf5de9f0059b8985807352727522fe789b1894153e
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v08_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [49, 256, 256]
+        dtype: uint8
+        array_sha256: 81d3fdd15c0d81af7e96394e958a3e0fd031d7f57da5ebd5adb580351a8adcf0
+      label:
+        file: label.h5
+        shape: [49, 256, 256]
+        dtype: int32
+        array_sha256: 87a0e1b53d1a25540cc9de680f7bf8dd08f5afadbfa5f4ab3440a9be9d5773f9
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v08_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [49, 256, 256]
+        dtype: uint8
+        array_sha256: 54fbe7cc5182ddcc31a98425c2e3b605ab7cb750ec7e8372ae091542d077d76d
+      label:
+        file: label.h5
+        shape: [49, 256, 256]
+        dtype: int32
+        array_sha256: b64bbb9f6cee0287c2d0f090717d9784c4dbd33173db84b3a73f703637fa2717
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v08_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [49, 256, 256]
+        dtype: uint8
+        array_sha256: 8078a6dd1424da136775a6638de91e9a2fa5678d038fe0a9ea361620d0d7c8a9
+      label:
+        file: label.h5
+        shape: [49, 256, 256]
+        dtype: int32
+        array_sha256: 2e7d4f345973c68eb6b70e78fdd201496f60b0cbc82edd91ee94372b5c7de4bf
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  axonem_m_v08_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [49, 256, 256]
+        dtype: uint8
+        array_sha256: 8da56e4a9d6431dc68fa5e9e921aefbe40a65339e0eded9f631eada44ca50475
+      label:
+        file: label.h5
+        shape: [49, 256, 256]
+        dtype: int32
+        array_sha256: b6f2d49474bec83194e876b81c75194fafa29f84efbe305acf90f89bc02d356a
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  cremi_v00_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [62, 256, 256]
+        dtype: uint8
+        array_sha256: 4b4886c53ee875a5ca5731e5f644b60e1c250d818344e46bbcdd3f61401c6b98
+      label:
+        file: label.h5
+        shape: [62, 256, 256]
+        dtype: int32
+        array_sha256: b9ac2509849d7cf6f5f825a5a913b76a8e894fe54bb2045f2c51e4c2e8676226
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  cremi_v00_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [62, 256, 256]
+        dtype: uint8
+        array_sha256: f1861d4018bbb152ca28020e39181b24236ded49e1002fb8ce3a874a83d13593
+      label:
+        file: label.h5
+        shape: [62, 256, 256]
+        dtype: int32
+        array_sha256: c9da3cf000a5dabc2b4ec5c1d908eb8c35fcf2409e9954105f79c4229b2c2447
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  cremi_v00_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [62, 256, 256]
+        dtype: uint8
+        array_sha256: 8a2f3de675c8f2f10b43ed4eb280a7cbc52820f80ead86a3fa2fe6caf6c3fa7b
+      label:
+        file: label.h5
+        shape: [62, 256, 256]
+        dtype: int32
+        array_sha256: e059a30efe6f638e82d58f6c9e0bc388a15f1b0420668f22cc8c4b8682cf50b6
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  cremi_v00_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [62, 256, 256]
+        dtype: uint8
+        array_sha256: b12cc1fca130c9ebac7e310f3757c0752269308b2171cc4c2c15265626bc1aa7
+      label:
+        file: label.h5
+        shape: [62, 256, 256]
+        dtype: int32
+        array_sha256: e8f29064f16c9ee43d09dc33efd39013280f7ae3751acab519a717cfca517b72
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  cremi_v00_z1_c04:
+    fields:
+      image:
+        file: image.h5
+        shape: [63, 256, 256]
+        dtype: uint8
+        array_sha256: 81f9a56e72a6aa12ea812c03ad0b1a5c38be007341a409d529b5dff4ff5b3913
+      label:
+        file: label.h5
+        shape: [63, 256, 256]
+        dtype: int32
+        array_sha256: 188fb0cd4d8f37d50555f79abcb6dabeecd247630b25a1d3a6887cf2c1b05b96
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  cremi_v00_z1_c05:
+    fields:
+      image:
+        file: image.h5
+        shape: [63, 256, 256]
+        dtype: uint8
+        array_sha256: 8a3d1bf332da7bf91d4de55d3cdc10b7f2c96265855fefbc183ead70e177d4c3
+      label:
+        file: label.h5
+        shape: [63, 256, 256]
+        dtype: int32
+        array_sha256: 6a1df26346edb0cb184d64230b07aecc2b1d8000a6784087826dcada19210334
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  cremi_v00_z1_c06:
+    fields:
+      image:
+        file: image.h5
+        shape: [63, 256, 256]
+        dtype: uint8
+        array_sha256: fce9b9f23ee768385e76710e8e64c951bca3391250a6d81ad2142a090f6de20e
+      label:
+        file: label.h5
+        shape: [63, 256, 256]
+        dtype: int32
+        array_sha256: 3786681d844e7e7a0494d3598c653ec160900b02837e472dc40fce8a48790bbf
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  cremi_v00_z1_c07:
+    fields:
+      image:
+        file: image.h5
+        shape: [63, 256, 256]
+        dtype: uint8
+        array_sha256: bbc3777e914f62db640f82d319fce88a82c8a9aa945d109f97556ba69a77dc18
+      label:
+        file: label.h5
+        shape: [63, 256, 256]
+        dtype: int32
+        array_sha256: 30d8e8746b211168a3175ffac5ca762f6613130e6fd756b29fe471fbcc5a5d06
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  cremi_v01_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 68b5e71fe719da9b1747f27abd50aee38ebf9b9a5714d23758e2fd8160cd8bbb
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: f9f821868b77be702a34bed37d505b7ce586e8efcf59e8e5f17346717ea46a60
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  cremi_v01_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 705cb2c1ba84bcd719fd32bee5d81a8e1a398d4f9ebb2c488a72f25738d44c1b
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 6f7506120d4f500dff19da797f28867cc352e5c2942690efeaa054b05c11078f
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  cremi_v01_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 292209da8406ad4bb9fb62e289708da5233d5e276b682c9e0c4d72306c7124f4
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 09764644c6cb3100fcce8f45cb7161a767de427e00c12dda9341a3230a8ea7a9
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  cremi_v01_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 9ebc351f30799cae7c88b4f8e3bfd57fe77325874bc03887781ee1bad20c1d31
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 0de51b6d1ebac52501643c38f34b84a6ff7226497f0534d6adb1507caf4261ad
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  cremi_v01_z1_c04:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 656a658f9495303b5d5134fff9cba16b3353e64830e8165b591f33476036f488
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 7ead7bade4d9069ee6383ddaf7344ba16412c06ca88fe3ae9949053141961603
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  cremi_v01_z1_c05:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 942271e7b4d6ff57efa3af994985e6d81e12deda74f8ead83bb4b1b47341d97f
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 259e7b6cc1a713aa0141b076b8b06d24ff1272fe528e5a21ff2d4502cbd33ea2
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  cremi_v01_z1_c06:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: eadfc69ec12407010e946fa5dbfca207164a19099850614ef0d5843007501104
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 0ee55e0bfcb028eea13f86ef8ce7008e1bfe4fea6e82ed1a2b2d1b5254d26fc8
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  cremi_v01_z1_c07:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 256, 256]
+        dtype: uint8
+        array_sha256: 7c74fec0bc0cc96174f1606d0b5f07b1bf20be3ed78d49fe6390385783f675d5
+      label:
+        file: label.h5
+        shape: [50, 256, 256]
+        dtype: int32
+        array_sha256: 5e024d35f99a905daffe09016db1e912af814db03ee16e2da0c7772aec4761aa
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  cremi_v02_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [62, 256, 256]
+        dtype: uint8
+        array_sha256: c9d60d3e9f728df972ab34c6ef34eb02baf266e1bafcaa8ffc23a6eab38ee588
+      label:
+        file: label.h5
+        shape: [62, 256, 256]
+        dtype: int32
+        array_sha256: 07f28c5e5339a41c52d63e8154bc35715259c81089804031649fe6b4ec9ba97c
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  cremi_v02_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [62, 256, 256]
+        dtype: uint8
+        array_sha256: 08c306c6bb2cdeabb9e36f7fcc3143c9c9550a9454687a2af1fa4bc8dbf4f19c
+      label:
+        file: label.h5
+        shape: [62, 256, 256]
+        dtype: int32
+        array_sha256: 3db8419d3783ecea3414560ea45b1fe253f1a8cf9e7b35eee668bb903da02963
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  cremi_v02_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [62, 256, 256]
+        dtype: uint8
+        array_sha256: 8008338398b347a269ea34fcc3aca5d78c7f70f7e1b0c1b2446c5b02eedd87e1
+      label:
+        file: label.h5
+        shape: [62, 256, 256]
+        dtype: int32
+        array_sha256: 7f202b207b662638a06c813b1542c1e982194661df89293b8689d9ade017ba83
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  cremi_v02_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [62, 256, 256]
+        dtype: uint8
+        array_sha256: 5cd2043cffc9553fd0fa325e74fe1657ebd6446d845e64f5b1933ae94bb43a4f
+      label:
+        file: label.h5
+        shape: [62, 256, 256]
+        dtype: int32
+        array_sha256: a0c0639618895b63bf6a84404dd5884499fecd406343ba7ac4c90caaa18230cc
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  cremi_v02_z1_c04:
+    fields:
+      image:
+        file: image.h5
+        shape: [63, 256, 256]
+        dtype: uint8
+        array_sha256: c3074fb0d23216b97d7cc3e6b8b6f27de56c9d3a0f96d82cd1cf36013ec04ad3
+      label:
+        file: label.h5
+        shape: [63, 256, 256]
+        dtype: int32
+        array_sha256: 19f343f6b5a1d16cf752d4c7a338f94bb7d95e70aab9155a27bc4d858d2d0c42
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  cremi_v02_z1_c05:
+    fields:
+      image:
+        file: image.h5
+        shape: [63, 256, 256]
+        dtype: uint8
+        array_sha256: 09a6a6e1f941e99b97300d6b5d90c06d0742627012290127eccb9ab9b13eeb13
+      label:
+        file: label.h5
+        shape: [63, 256, 256]
+        dtype: int32
+        array_sha256: 64dd7633d596260684ec7fafd1a437049befa1810137fe9eae1a68d8e286158c
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  cremi_v02_z1_c06:
+    fields:
+      image:
+        file: image.h5
+        shape: [63, 256, 256]
+        dtype: uint8
+        array_sha256: 422f6c16a2c16c96ef3527276d14d0ef129c6d81d6207d537e384971243530e7
+      label:
+        file: label.h5
+        shape: [63, 256, 256]
+        dtype: int32
+        array_sha256: e950f1b6592cdd2135e924db451b0db522be14abcef5d52f48a14f0f1aa338c9
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  cremi_v02_z1_c07:
+    fields:
+      image:
+        file: image.h5
+        shape: [63, 256, 256]
+        dtype: uint8
+        array_sha256: 280085692c4c75b224ffe821cd6ecb712b2b0f6a8614fb6aa10a9d4bc4f5b4c5
+      label:
+        file: label.h5
+        shape: [63, 256, 256]
+        dtype: int32
+        array_sha256: 7d5068c7f3b563dc4e5f41dd0503892b58d03283ecf915f9abb4e0184dc17e72
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  fib25_v00_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [173, 260, 520]
+        dtype: uint8
+        array_sha256: 10730dddfcea01419127bcbf12f90c8619caa6190366882feb1b9d4c6a788a2e
+      label:
+        file: label.h5
+        shape: [173, 260, 520]
+        dtype: int32
+        array_sha256: 071fc4c32d8bf2ca4e06524f012a361435ac8740d0ce1d3159014c1b835bfc05
+        ignore_value: -1
+    voxel_size_nm: {z: 8, y: 8, x: 8}
+  fib25_v00_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [173, 260, 520]
+        dtype: uint8
+        array_sha256: 9b0fd735a2c143cc053565e32073a18d34b5542c94a1db9b2524b490a9328a2c
+      label:
+        file: label.h5
+        shape: [173, 260, 520]
+        dtype: int32
+        array_sha256: 9a189b7506919e749683ed59fddc215d1ae4de3510f280a2e6613a1cd61f1398
+        ignore_value: -1
+    voxel_size_nm: {z: 8, y: 8, x: 8}
+  fib25_v00_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [174, 260, 520]
+        dtype: uint8
+        array_sha256: e1c22c1bdd21fdc387c7c6d618d34620470b57f73a804ace9bdb8f5db16cece9
+      label:
+        file: label.h5
+        shape: [174, 260, 520]
+        dtype: int32
+        array_sha256: 43b4b465e5c3b7f3e763bcb4e69bb09ce5b4635291c14f2bf1db11b4047a695c
+        ignore_value: -1
+    voxel_size_nm: {z: 8, y: 8, x: 8}
+  fib25_v00_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [174, 260, 520]
+        dtype: uint8
+        array_sha256: 09db4c51763cb371c466180207d242f388b50cfc06ca3b06abd8dd1369ae1adc
+      label:
+        file: label.h5
+        shape: [174, 260, 520]
+        dtype: int32
+        array_sha256: cdeb1f478f9c5891e4103f8f6c375ab1e8075f37bb6c2c7dfc57ba96b071b28a
+        ignore_value: -1
+    voxel_size_nm: {z: 8, y: 8, x: 8}
+  fib25_v00_z1_c04:
+    fields:
+      image:
+        file: image.h5
+        shape: [173, 260, 520]
+        dtype: uint8
+        array_sha256: 5593c5e40baa9f937e610f0de9fc26e8e1571db9ffd9dccb31a6f6154d18610e
+      label:
+        file: label.h5
+        shape: [173, 260, 520]
+        dtype: int32
+        array_sha256: 37346fa804159476129fb814bf13e1b6940b26f213f0b43a845d95e51ea4e6b9
+        ignore_value: -1
+    voxel_size_nm: {z: 8, y: 8, x: 8}
+  fib25_v00_z1_c05:
+    fields:
+      image:
+        file: image.h5
+        shape: [173, 260, 520]
+        dtype: uint8
+        array_sha256: 2f99d6a510161c175cd29763e271fbcd27d61ed96b9f642422e563dbe26492bb
+      label:
+        file: label.h5
+        shape: [173, 260, 520]
+        dtype: int32
+        array_sha256: 4ca62a58b9fba66fa2ea773d1451bc2f674b0cd3b743c4993adcbadf4679c6e6
+        ignore_value: -1
+    voxel_size_nm: {z: 8, y: 8, x: 8}
+  fib25_v00_z2_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [87, 260, 520]
+        dtype: uint8
+        array_sha256: 3c0a25885794a7ed6f1282d4d02b68fe0d551d12652e1ca9e15c839e408459dd
+      label:
+        file: label.h5
+        shape: [87, 260, 520]
+        dtype: int32
+        array_sha256: 0d111a912fe9ca078f4e87157c20d58fda1aab6323243c11e530f4d471030bf1
+        ignore_value: -1
+    voxel_size_nm: {z: 16, y: 8, x: 8}
+  fib25_v00_z2_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [87, 260, 520]
+        dtype: uint8
+        array_sha256: 6c498eb531ba245f1efc06b153ca78ec5914e7659406e40d1923e5146cd26619
+      label:
+        file: label.h5
+        shape: [87, 260, 520]
+        dtype: int32
+        array_sha256: 49e6170ac16f6490bdffbda32afc79b5d3601de8a46a13b28d8fdc732022f1fc
+        ignore_value: -1
+    voxel_size_nm: {z: 16, y: 8, x: 8}
+  fib25_v00_z2_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [86, 260, 520]
+        dtype: uint8
+        array_sha256: d52a4ffdd57830684aa98b8191a9e228ff0e96459c96828b9973de5d3028018c
+      label:
+        file: label.h5
+        shape: [86, 260, 520]
+        dtype: int32
+        array_sha256: 09a508c6be9473d2a587cdd1503cd35468d820225d27044ef48d2297b66c1a6f
+        ignore_value: -1
+    voxel_size_nm: {z: 16, y: 8, x: 8}
+  fib25_v00_z2_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [86, 260, 520]
+        dtype: uint8
+        array_sha256: fe4b8f127f11dc4ee276e456f0e383e17c461414a67da7857e2e823ce5b52209
+      label:
+        file: label.h5
+        shape: [86, 260, 520]
+        dtype: int32
+        array_sha256: 2a809cf7d70b8bef471d170e098af36343e50b673157a46c1d3825b4bd8cb7c3
+        ignore_value: -1
+    voxel_size_nm: {z: 16, y: 8, x: 8}
+  fib25_v00_z2_c04:
+    fields:
+      image:
+        file: image.h5
+        shape: [87, 260, 520]
+        dtype: uint8
+        array_sha256: 8270bfee5f947295ccd7cfc693fd3f140d217b2f7cf5fa3ffd5984e945036140
+      label:
+        file: label.h5
+        shape: [87, 260, 520]
+        dtype: int32
+        array_sha256: aff23a8c917aae7f2e9069f8742375134dc33b0058f05b2586cbf2f32e61caf7
+        ignore_value: -1
+    voxel_size_nm: {z: 16, y: 8, x: 8}
+  fib25_v00_z2_c05:
+    fields:
+      image:
+        file: image.h5
+        shape: [87, 260, 520]
+        dtype: uint8
+        array_sha256: d626d4b277f0903ae35e6bf27ecb8461baccaaa997f6f966a3a6ff781336fbe7
+      label:
+        file: label.h5
+        shape: [87, 260, 520]
+        dtype: int32
+        array_sha256: 55413f57ee9382c3431e50788955ae3cc61e63af00eba7252ecfd22f4c557e0e
+        ignore_value: -1
+    voxel_size_nm: {z: 16, y: 8, x: 8}
+  fib25_v00_z3_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [58, 260, 520]
+        dtype: uint8
+        array_sha256: 2848ada8fd3d5ea2c05b464e795aaa702a82fe65339a6687e60828e55cd9cf59
+      label:
+        file: label.h5
+        shape: [58, 260, 520]
+        dtype: int32
+        array_sha256: 275e9ba9604e25cd9739f4947512e8b9f5b67643a3f0569196699bfc789a842e
+        ignore_value: -1
+    voxel_size_nm: {z: 24, y: 8, x: 8}
+  fib25_v00_z3_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [58, 260, 520]
+        dtype: uint8
+        array_sha256: 153757aaec26dd706ebbf2821c476ee3d58fd9e8e2d83c47e7acbb16583a6d04
+      label:
+        file: label.h5
+        shape: [58, 260, 520]
+        dtype: int32
+        array_sha256: 6deac6b1c12dc612ec45e1b6e0f2017ce6b24eef29361201f836a8d9faa94a08
+        ignore_value: -1
+    voxel_size_nm: {z: 24, y: 8, x: 8}
+  fib25_v00_z3_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [58, 260, 520]
+        dtype: uint8
+        array_sha256: 8a0fc3d7ed23fc3937c64af0dfa6641884876b2ddd6f44b73bb3b0eecec43946
+      label:
+        file: label.h5
+        shape: [58, 260, 520]
+        dtype: int32
+        array_sha256: a4b5574370a484a65d46ee24ed954e152e35277b3eb51dcbf5de9d68f6f9897a
+        ignore_value: -1
+    voxel_size_nm: {z: 24, y: 8, x: 8}
+  fib25_v00_z3_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [58, 260, 520]
+        dtype: uint8
+        array_sha256: 9d89d79f46d1ddfd1c422527e023b5dab0372e94cbba2453549254a2b0f00332
+      label:
+        file: label.h5
+        shape: [58, 260, 520]
+        dtype: int32
+        array_sha256: 7a868a4e2a37e01b1e4bda30fcf66ddb96d2f8407e661f4486c23c3a4d5afac2
+        ignore_value: -1
+    voxel_size_nm: {z: 24, y: 8, x: 8}
+  fib25_v00_z3_c04:
+    fields:
+      image:
+        file: image.h5
+        shape: [58, 260, 520]
+        dtype: uint8
+        array_sha256: a151284a86d24d1e80484df024b200fc1f56f37c46b1ee6e0a316c6d6be33efd
+      label:
+        file: label.h5
+        shape: [58, 260, 520]
+        dtype: int32
+        array_sha256: 3fa08d701f05d2861c90e2dad23a14a073ec9b19b2b17914b54c8322bd50a267
+        ignore_value: -1
+    voxel_size_nm: {z: 24, y: 8, x: 8}
+  fib25_v00_z3_c05:
+    fields:
+      image:
+        file: image.h5
+        shape: [58, 260, 520]
+        dtype: uint8
+        array_sha256: 05179dcc363ff5e75eff6eaa09ef34d2f72d056f69f2ad39e8a19a7b2cda35c4
+      label:
+        file: label.h5
+        shape: [58, 260, 520]
+        dtype: int32
+        array_sha256: a7616402c3fcbbb82eea96b3c21bea0ac28aa86a65d8762f9577eb56d4b283cd
+        ignore_value: -1
+    voxel_size_nm: {z: 24, y: 8, x: 8}
+  fib25_v01_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [173, 260, 520]
+        dtype: uint8
+        array_sha256: acb0bff785478aa50fc56bfba2df5fb864c13bd7fa97f49fa4a0d1bd15e00751
+      label:
+        file: label.h5
+        shape: [173, 260, 520]
+        dtype: int32
+        array_sha256: 27e82269457190f7ab986e61e94f2d849f29714ed9f93f48a11dc7ec7323d5dc
+        ignore_value: -1
+    voxel_size_nm: {z: 8, y: 8, x: 8}
+  fib25_v01_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [173, 260, 520]
+        dtype: uint8
+        array_sha256: 27af041bfb2bde05040faf01349fbe80e84929cf6f255b317934b194b7ba3c1c
+      label:
+        file: label.h5
+        shape: [173, 260, 520]
+        dtype: int32
+        array_sha256: 575208ac1f7af618ef29d5f5b5dadeb30a5b1a248848df9d47e69e64c00651da
+        ignore_value: -1
+    voxel_size_nm: {z: 8, y: 8, x: 8}
+  fib25_v01_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [174, 260, 520]
+        dtype: uint8
+        array_sha256: bab8d9193b7621a2bea8c4d022d1804b3a537fe83677fe4528fa3b78edbcdeef
+      label:
+        file: label.h5
+        shape: [174, 260, 520]
+        dtype: int32
+        array_sha256: cde60960a4b2b0ec3c3371159591b7ccbe797de0f0cef52856b0599d84401781
+        ignore_value: -1
+    voxel_size_nm: {z: 8, y: 8, x: 8}
+  fib25_v01_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [174, 260, 520]
+        dtype: uint8
+        array_sha256: 75de14dd44c392c92a08f38c4601b5ea6115437a66853cd486e66745b65d60f3
+      label:
+        file: label.h5
+        shape: [174, 260, 520]
+        dtype: int32
+        array_sha256: 0bdc92b0f38458a61c0195cb1f607f8cf5064cb98e6eedb11296c0a982595736
+        ignore_value: -1
+    voxel_size_nm: {z: 8, y: 8, x: 8}
+  fib25_v01_z1_c04:
+    fields:
+      image:
+        file: image.h5
+        shape: [173, 260, 520]
+        dtype: uint8
+        array_sha256: f8819bc5e87a632eb1af66db93b52cd48a28b111d37d13dc6aebb4875833512e
+      label:
+        file: label.h5
+        shape: [173, 260, 520]
+        dtype: int32
+        array_sha256: b8bec76617b6d52ad07e7da21f60e41e6670c0c01ae02ca7d20ccc057883f112
+        ignore_value: -1
+    voxel_size_nm: {z: 8, y: 8, x: 8}
+  fib25_v01_z1_c05:
+    fields:
+      image:
+        file: image.h5
+        shape: [173, 260, 520]
+        dtype: uint8
+        array_sha256: ccc7f9b427bb2c5b99c1dabb82be3e47b7f4c11971d2d647c052e73b2387a7c4
+      label:
+        file: label.h5
+        shape: [173, 260, 520]
+        dtype: int32
+        array_sha256: 10a400d48aa7d10521926e719b7228b2d1e785d5c6268a4448ec5776e1819fbb
+        ignore_value: -1
+    voxel_size_nm: {z: 8, y: 8, x: 8}
+  fib25_v01_z2_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [87, 260, 520]
+        dtype: uint8
+        array_sha256: bbbd68bad27d7dceb0a40c161aee71e93dfa51b490ccd21ff0a1ce959f97a21d
+      label:
+        file: label.h5
+        shape: [87, 260, 520]
+        dtype: int32
+        array_sha256: 12ad66ef89f4290946d7c41695653d979eb39579bb3ddefeda1b2b912e32475d
+        ignore_value: -1
+    voxel_size_nm: {z: 16, y: 8, x: 8}
+  fib25_v01_z2_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [87, 260, 520]
+        dtype: uint8
+        array_sha256: b27402418d563df8fff981e81e10353e3d59907e818aa96821ff7cd8ec9c58d0
+      label:
+        file: label.h5
+        shape: [87, 260, 520]
+        dtype: int32
+        array_sha256: c500b70787aabd286f352a10dde44fdcc7a7c623803f2427788d732ebebc9adf
+        ignore_value: -1
+    voxel_size_nm: {z: 16, y: 8, x: 8}
+  fib25_v01_z2_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [86, 260, 520]
+        dtype: uint8
+        array_sha256: ef0b79ad9254a441a19976e6ac544737bdc474083d209a124cd9b8b2a64096f4
+      label:
+        file: label.h5
+        shape: [86, 260, 520]
+        dtype: int32
+        array_sha256: f54406c09997a8a791bfdeda0a8a98461b60f0045ebc87de6d7888b1814eeb4b
+        ignore_value: -1
+    voxel_size_nm: {z: 16, y: 8, x: 8}
+  fib25_v01_z2_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [86, 260, 520]
+        dtype: uint8
+        array_sha256: 1451a05db654e42f6d8cdc407b1ccf080465afaf31550b1978cac617fc48d6fd
+      label:
+        file: label.h5
+        shape: [86, 260, 520]
+        dtype: int32
+        array_sha256: 24444e327c31efabff54f9f61127963904a74da157d58a9a209bebea12f007df
+        ignore_value: -1
+    voxel_size_nm: {z: 16, y: 8, x: 8}
+  fib25_v01_z2_c04:
+    fields:
+      image:
+        file: image.h5
+        shape: [87, 260, 520]
+        dtype: uint8
+        array_sha256: fcbdc3e951460995cd246c7adb11abc67ef6f72133c92c503bbcdfdd2b30e610
+      label:
+        file: label.h5
+        shape: [87, 260, 520]
+        dtype: int32
+        array_sha256: 32f02059323968650ab1c4eb703321bf71a2bdf752698d886b37e71c57d2fcba
+        ignore_value: -1
+    voxel_size_nm: {z: 16, y: 8, x: 8}
+  fib25_v01_z3_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [58, 260, 520]
+        dtype: uint8
+        array_sha256: d188193b44e90b912697524a230eda53965fe7df31b06627f8355f0aa9ed3da2
+      label:
+        file: label.h5
+        shape: [58, 260, 520]
+        dtype: int32
+        array_sha256: 04ce432d27eec99c502949ecdb3603854b17ae3c0d56fdc0606d3a5750929eaf
+        ignore_value: -1
+    voxel_size_nm: {z: 24, y: 8, x: 8}
+  fib25_v01_z3_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [58, 260, 520]
+        dtype: uint8
+        array_sha256: e60cdfb825b5a9c1fd602f94f3a126d5f2618a101224c83833a9193ebfc7e7a9
+      label:
+        file: label.h5
+        shape: [58, 260, 520]
+        dtype: int32
+        array_sha256: d51201d11548d22f0caa16e895a9f0723766b078760f526789c315bb422076a5
+        ignore_value: -1
+    voxel_size_nm: {z: 24, y: 8, x: 8}
+  fib25_v01_z3_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [58, 260, 520]
+        dtype: uint8
+        array_sha256: e2a7862d9825ea4018368590bd234d91b6a69e7acf11259fcc9bc076c6ba0985
+      label:
+        file: label.h5
+        shape: [58, 260, 520]
+        dtype: int32
+        array_sha256: 5d41330013a0f137949978b6e06cc66ea6cd41387c0fa58f231c3043d6b66c0b
+        ignore_value: -1
+    voxel_size_nm: {z: 24, y: 8, x: 8}
+  fib25_v01_z3_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [58, 260, 520]
+        dtype: uint8
+        array_sha256: 8b0963a99508e71a91a37786a92e7f679ff05709caf0eaa0ed443e619035635f
+      label:
+        file: label.h5
+        shape: [58, 260, 520]
+        dtype: int32
+        array_sha256: 3c6693dc0d642160ebf9b6e6c4bfc63173e11c60edfc1b24db64ac0a7657af8b
+        ignore_value: -1
+    voxel_size_nm: {z: 24, y: 8, x: 8}
+  fib25_v01_z3_c04:
+    fields:
+      image:
+        file: image.h5
+        shape: [58, 260, 520]
+        dtype: uint8
+        array_sha256: 87087d0299e0db2ff5d06930a1254c0fc89ec08ff52b35a4cc017e2c8d38761e
+      label:
+        file: label.h5
+        shape: [58, 260, 520]
+        dtype: int32
+        array_sha256: d0eba41e6c1c12c73b2484cbc336c67275bbf8651c3b4738eb7e003239a80b2e
+        ignore_value: -1
+    voxel_size_nm: {z: 24, y: 8, x: 8}
+  hemibrain_v00_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [520, 520, 260]
+        dtype: uint8
+        array_sha256: 747152e43bb7310d64f386cc77a7338cf28ac894c894cd42e552fbdca74b91a3
+      label:
+        file: label.h5
+        shape: [520, 520, 260]
+        dtype: int32
+        array_sha256: c0d05565b46826c0136cfad92044121440af4e1cb0f32613f98800e3fe90659e
+        ignore_value: -1
+    voxel_size_nm: {z: 8, y: 8, x: 8}
+  hemibrain_v00_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [520, 520, 260]
+        dtype: uint8
+        array_sha256: bd72ef8c185de2c0226890d02bfa035c0b285f49dd4b8fe78368fb332e3a2cd8
+      label:
+        file: label.h5
+        shape: [520, 520, 260]
+        dtype: int32
+        array_sha256: 480229969448321a3d7a6b5257ce409dc55558d1758537da91feb60a80342dc5
+        ignore_value: -1
+    voxel_size_nm: {z: 8, y: 8, x: 8}
+  hemibrain_v00_z2_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [260, 520, 260]
+        dtype: uint8
+        array_sha256: a5ad628a6bc1056a5cb864b704c8d2e6cb237150212f38e37bc42d28bb5f89a0
+      label:
+        file: label.h5
+        shape: [260, 520, 260]
+        dtype: int32
+        array_sha256: b6fcbee52829b05d5bb712930b69203e7e0e79c1f6ff2d88d52fd39032cf39e8
+        ignore_value: -1
+    voxel_size_nm: {z: 16, y: 8, x: 8}
+  hemibrain_v00_z2_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [260, 520, 260]
+        dtype: uint8
+        array_sha256: 61dcc1a34b707b997ecf375059e51f8d96481337188704da1cdbc8b12ef7c16f
+      label:
+        file: label.h5
+        shape: [260, 520, 260]
+        dtype: int32
+        array_sha256: e875b51b12ea1d427128092187f97622781ae3ecfcc40d61cb624bad46100a27
+        ignore_value: -1
+    voxel_size_nm: {z: 16, y: 8, x: 8}
+  hemibrain_v00_z3_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [174, 520, 260]
+        dtype: uint8
+        array_sha256: b3f248f4a365e334224cc6a6cbacf05d3c87c461b8d80b72a5abc794566b137b
+      label:
+        file: label.h5
+        shape: [174, 520, 260]
+        dtype: int32
+        array_sha256: e38d5f3c2b506cf3cc7e33a780f7db537d3347df1b72609cfb021a81d833d8b3
+        ignore_value: -1
+    voxel_size_nm: {z: 24, y: 8, x: 8}
+  hemibrain_v00_z3_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [174, 520, 260]
+        dtype: uint8
+        array_sha256: 373085ca91f794b1bf53e04ea1d9bc26905486764d33446875c05fe16c0a57fe
+      label:
+        file: label.h5
+        shape: [174, 520, 260]
+        dtype: int32
+        array_sha256: a9fd12c8e9ea845c721f3f0cf3102291afb931f6c7ed15fafb1eea8b0440a961
+        ignore_value: -1
+    voxel_size_nm: {z: 24, y: 8, x: 8}
+  hemibrain_v01_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [520, 520, 260]
+        dtype: uint8
+        array_sha256: 39e5e5fa83f1c610b51049e390c1b6594a43b22d49d1876083ff834b8d36c89a
+      label:
+        file: label.h5
+        shape: [520, 520, 260]
+        dtype: int32
+        array_sha256: 6db4f5543775c79de00efcaa95b69812fb2a6fffedc77ed4779e80eecf9a3ec6
+        ignore_value: -1
+    voxel_size_nm: {z: 8, y: 8, x: 8}
+  hemibrain_v01_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [520, 520, 260]
+        dtype: uint8
+        array_sha256: 57acab24d52bf99d9af5206d79541bb07091bc408583d7301e225ae5136821bb
+      label:
+        file: label.h5
+        shape: [520, 520, 260]
+        dtype: int32
+        array_sha256: d4a477f4cbb32b4d28425f12426adc58ce5f48385415da01891bd009d43c2a6e
+        ignore_value: -1
+    voxel_size_nm: {z: 8, y: 8, x: 8}
+  hemibrain_v01_z2_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [260, 520, 260]
+        dtype: uint8
+        array_sha256: f1f256619cdb503fabc2cde306e432c0e4d8966e4c2c7148ef1fef0c3a8940a7
+      label:
+        file: label.h5
+        shape: [260, 520, 260]
+        dtype: int32
+        array_sha256: 5fb36d2713d592ae22b1d9e16475a76180f32cb22103806df6b34666b6d4e543
+        ignore_value: -1
+    voxel_size_nm: {z: 16, y: 8, x: 8}
+  hemibrain_v01_z2_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [260, 520, 260]
+        dtype: uint8
+        array_sha256: 48fb7c5d600342ae5f8ff9ddd480e456a7481e10a0c6a30776333ca363103a32
+      label:
+        file: label.h5
+        shape: [260, 520, 260]
+        dtype: int32
+        array_sha256: dc2c2dea224cb6d6200d66513d57abbf1e2c2a9ba698208cae66d56759e92e73
+        ignore_value: -1
+    voxel_size_nm: {z: 16, y: 8, x: 8}
+  hemibrain_v01_z3_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [174, 520, 260]
+        dtype: uint8
+        array_sha256: 83b4e56cb9242f09323b44e565dfd52f6bb04ed30fde1e4b175dc85bb6b4121f
+      label:
+        file: label.h5
+        shape: [174, 520, 260]
+        dtype: int32
+        array_sha256: 97ca91a36f735987b1260014ae6ee70ffe9c316089d004ac10762734c1bb75f7
+        ignore_value: -1
+    voxel_size_nm: {z: 24, y: 8, x: 8}
+  hemibrain_v01_z3_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [174, 520, 260]
+        dtype: uint8
+        array_sha256: 33031934de1d272e685b7b02953acd036cc644eb810002b40d02815551f4dd1e
+      label:
+        file: label.h5
+        shape: [174, 520, 260]
+        dtype: int32
+        array_sha256: fc618d6f92dae22b07efa846f9d36b14cf0f8f3e2bc32ab6a3938118cd3b8a51
+        ignore_value: -1
+    voxel_size_nm: {z: 24, y: 8, x: 8}
+  hemibrain_v02_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [520, 520, 260]
+        dtype: uint8
+        array_sha256: aa9330dffd399c318729a7e0c6f2003fd8c857e61628905983ce2573ccd7956d
+      label:
+        file: label.h5
+        shape: [520, 520, 260]
+        dtype: int32
+        array_sha256: 76206c59e6e0a47515e4328a87a067637881a7cfcbca7f9443994c5f1fac6df1
+        ignore_value: -1
+    voxel_size_nm: {z: 8, y: 8, x: 8}
+  hemibrain_v02_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [520, 520, 260]
+        dtype: uint8
+        array_sha256: 5a4f5be2ae8248e050c6f306d752b04d8b9f9a933453aadb182b3f7fb99b5bf3
+      label:
+        file: label.h5
+        shape: [520, 520, 260]
+        dtype: int32
+        array_sha256: 6db4207831f074cb84d1007e67c46719c8fb28cb5b60a61a08703b7c2e2c2bc1
+        ignore_value: -1
+    voxel_size_nm: {z: 8, y: 8, x: 8}
+  hemibrain_v02_z2_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [260, 520, 260]
+        dtype: uint8
+        array_sha256: e5942fc900e2ab39cdfc5a4591ae98d59f30836d179c91dabd611e4ecf4df531
+      label:
+        file: label.h5
+        shape: [260, 520, 260]
+        dtype: int32
+        array_sha256: 0dbd4f508fd93a0a68cfde19c64c638a148620c8c54a7e4ea1efbaea005d3a91
+        ignore_value: -1
+    voxel_size_nm: {z: 16, y: 8, x: 8}
+  hemibrain_v02_z2_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [260, 520, 260]
+        dtype: uint8
+        array_sha256: 5c1a80885cfd8f6eba670ad6c3d589bd56ca5905bef3bfcf68fefda627c6e8ab
+      label:
+        file: label.h5
+        shape: [260, 520, 260]
+        dtype: int32
+        array_sha256: 0437229d9d5d0db27860d1c6969a5917eccf9cc526ebb67767809ca4067182c4
+        ignore_value: -1
+    voxel_size_nm: {z: 16, y: 8, x: 8}
+  hemibrain_v02_z3_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [174, 520, 260]
+        dtype: uint8
+        array_sha256: 27e0c91949930a5112ded1c0b19056e46ba74b6758a13b062c81ff77be762421
+      label:
+        file: label.h5
+        shape: [174, 520, 260]
+        dtype: int32
+        array_sha256: 6e7e7ae0800e45df5b5c0971d7e65bd7ee377f2a081e902f1d15d8b24b6c2154
+        ignore_value: -1
+    voxel_size_nm: {z: 24, y: 8, x: 8}
+  hemibrain_v02_z3_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [174, 520, 260]
+        dtype: uint8
+        array_sha256: fde5d62bda752584e5b7e0507a3f0c424da57d2ebe3603fc7507c3e30ad82c3a
+      label:
+        file: label.h5
+        shape: [174, 520, 260]
+        dtype: int32
+        array_sha256: fdc8da11727c511d7423a5d4deb156e02568408bb2699a847fdf58ebfa343db7
+        ignore_value: -1
+    voxel_size_nm: {z: 24, y: 8, x: 8}
+  hemibrain_v03_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [520, 520, 260]
+        dtype: uint8
+        array_sha256: 511e4b7fca07affde84b317b8608f70ca1ea709a6faaa432d9b14f3fb3c4abaf
+      label:
+        file: label.h5
+        shape: [520, 520, 260]
+        dtype: int32
+        array_sha256: c5943e54ab8f0df6633106c229a032bf2082e62c761baa3c4ac38818968fc6c7
+        ignore_value: -1
+    voxel_size_nm: {z: 8, y: 8, x: 8}
+  hemibrain_v03_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [520, 520, 260]
+        dtype: uint8
+        array_sha256: 9d799d23323fdf9b47414ba848820d292f3ded9ab4b7ae07339a51fc8e8c1640
+      label:
+        file: label.h5
+        shape: [520, 520, 260]
+        dtype: int32
+        array_sha256: 03f0c72a1141fa64a3f7ecb1de2d05f3068d8892f2211a69c659e93af7c55efe
+        ignore_value: -1
+    voxel_size_nm: {z: 8, y: 8, x: 8}
+  hemibrain_v03_z2_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [260, 520, 260]
+        dtype: uint8
+        array_sha256: c11f376bd95cb47d65aa8605c56bf5fdd5e8f85c8372dbedd221fcb6d46b47cb
+      label:
+        file: label.h5
+        shape: [260, 520, 260]
+        dtype: int32
+        array_sha256: a3e9a3e1bb977fed44ef4eb3c0d95bcf2303e202dd843a9ed39e728c81c70ff5
+        ignore_value: -1
+    voxel_size_nm: {z: 16, y: 8, x: 8}
+  hemibrain_v03_z2_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [260, 520, 260]
+        dtype: uint8
+        array_sha256: d907dfec29ffd498b1d89f54a43a95ce31373efb503f070b36f6efdb4cdbf0ee
+      label:
+        file: label.h5
+        shape: [260, 520, 260]
+        dtype: int32
+        array_sha256: 19bb4e2f0a081ad60068acd38a45411e68380537a20e7bca0b86f52aea99505c
+        ignore_value: -1
+    voxel_size_nm: {z: 16, y: 8, x: 8}
+  hemibrain_v03_z3_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [174, 520, 260]
+        dtype: uint8
+        array_sha256: 1d074b3e98ce2ee6f159bb482a6a0917b74d1ede611af7022ef338875b6f9819
+      label:
+        file: label.h5
+        shape: [174, 520, 260]
+        dtype: int32
+        array_sha256: a560bcb544cfa308853715fb4aa47d1a5344f7316e68f1472d2e7cc8e053068b
+        ignore_value: -1
+    voxel_size_nm: {z: 24, y: 8, x: 8}
+  hemibrain_v03_z3_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [174, 520, 260]
+        dtype: uint8
+        array_sha256: 1f70a06876043701db85747dc5b05fc532d784cb6b160f0a86c748f997c2b0fc
+      label:
+        file: label.h5
+        shape: [174, 520, 260]
+        dtype: int32
+        array_sha256: f77cc882272c018bd88e51042c851257331cd6531be7181266ee0108cfdb2dc7
+        ignore_value: -1
+    voxel_size_nm: {z: 24, y: 8, x: 8}
+  hemibrain_v04_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [520, 520, 260]
+        dtype: uint8
+        array_sha256: fc1ced1b513a90f43b9e4714f956d5a7af1d2420f018957663897fc410afcacb
+      label:
+        file: label.h5
+        shape: [520, 520, 260]
+        dtype: int32
+        array_sha256: 7b90a6d25c47e82588358f7e39d1eb837755b47a330a0d121dab63b15f355a37
+        ignore_value: -1
+    voxel_size_nm: {z: 8, y: 8, x: 8}
+  hemibrain_v04_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [520, 520, 260]
+        dtype: uint8
+        array_sha256: 14f8465dd6922a482a9bfd4701fb66eb549150211f6df0ba1d47ea979876553e
+      label:
+        file: label.h5
+        shape: [520, 520, 260]
+        dtype: int32
+        array_sha256: 439e9913f0f6a5f5551aec92dc45ac5ed9e4866830b3b36da8e6ec473eb77730
+        ignore_value: -1
+    voxel_size_nm: {z: 8, y: 8, x: 8}
+  hemibrain_v04_z2_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [260, 520, 260]
+        dtype: uint8
+        array_sha256: 6ec80a10d49cbbcbec19d1a3dc232906388d96581160e2e065a338ee45beaf00
+      label:
+        file: label.h5
+        shape: [260, 520, 260]
+        dtype: int32
+        array_sha256: 5cb926d2f7b2b13ce88f76fb0f753d83de757201cd292005ae006a79ff6160cc
+        ignore_value: -1
+    voxel_size_nm: {z: 16, y: 8, x: 8}
+  hemibrain_v04_z2_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [260, 520, 260]
+        dtype: uint8
+        array_sha256: dee1a79b9c4cddd60cd9c0d2890e02022e6b64a6d6fc8e043750d56a6e7cd6e4
+      label:
+        file: label.h5
+        shape: [260, 520, 260]
+        dtype: int32
+        array_sha256: 32474ab25ee5a94079112015f3037ce41bfef6094c75aeaf94ce95f3db147a6a
+        ignore_value: -1
+    voxel_size_nm: {z: 16, y: 8, x: 8}
+  hemibrain_v04_z3_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [174, 520, 260]
+        dtype: uint8
+        array_sha256: 99ab96a09f7d1b8f0698313e613ccc57dff3b4457c489713fb1cd84e4503dde8
+      label:
+        file: label.h5
+        shape: [174, 520, 260]
+        dtype: int32
+        array_sha256: f09a83c40120fbd4d5e92c23197d8ccc51f4b54f904f581f6fa1b85f2122dc4d
+        ignore_value: -1
+    voxel_size_nm: {z: 24, y: 8, x: 8}
+  hemibrain_v04_z3_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [174, 520, 260]
+        dtype: uint8
+        array_sha256: 8d4e605c5b063a5641fa1f0139721600d844879874882134a9e15679896869a1
+      label:
+        file: label.h5
+        shape: [174, 520, 260]
+        dtype: int32
+        array_sha256: 20f2ffeb775544fbaad95c5a51454e19068e7f3ea88ae28b7b58509ded319168
+        ignore_value: -1
+    voxel_size_nm: {z: 24, y: 8, x: 8}
+  hemibrain_v05_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [520, 520, 260]
+        dtype: uint8
+        array_sha256: e6bdcc270ef70a9f584b6e33f5eeb48f298a04cf8c50c775d79fe9e0c64a9b25
+      label:
+        file: label.h5
+        shape: [520, 520, 260]
+        dtype: int32
+        array_sha256: 228f5694e15ab984e7cf99ad715a8846729ea7cf1e975fe2b37a5b45778d3a3d
+        ignore_value: -1
+    voxel_size_nm: {z: 8, y: 8, x: 8}
+  hemibrain_v05_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [520, 520, 260]
+        dtype: uint8
+        array_sha256: 13aa90ce07f970cdf288d0293bbb595fba077c33028a1188d08fde71c0075ed6
+      label:
+        file: label.h5
+        shape: [520, 520, 260]
+        dtype: int32
+        array_sha256: 09a91692daecc5cc22f0abd49cf1f6d3ddb069ae693db748b43003ac15265f44
+        ignore_value: -1
+    voxel_size_nm: {z: 8, y: 8, x: 8}
+  hemibrain_v05_z2_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [260, 520, 260]
+        dtype: uint8
+        array_sha256: 9e6cb186923cb37ee30d156383ca4eacfe43c5139db8a3953459cea1b7a201b4
+      label:
+        file: label.h5
+        shape: [260, 520, 260]
+        dtype: int32
+        array_sha256: ddbb7bded9546f2fcc4d61f5f9774d816641ddba1a88dc5fb8c2c0d9606b2f0e
+        ignore_value: -1
+    voxel_size_nm: {z: 16, y: 8, x: 8}
+  hemibrain_v05_z3_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [174, 520, 260]
+        dtype: uint8
+        array_sha256: c9aa59318edac8b576a95207edd46c6b07eb2f25cc65f4843272ebe730cfe559
+      label:
+        file: label.h5
+        shape: [174, 520, 260]
+        dtype: int32
+        array_sha256: 0c3a669aed8a17774431b77e20772a5fe866df4270a31d57c5e3e418eb16d564
+        ignore_value: -1
+    voxel_size_nm: {z: 24, y: 8, x: 8}
+  j0126_v00_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [128, 256, 256]
+        dtype: uint8
+        array_sha256: b282ea928b23774bcef1f7cbac1718290e924015e0568f54adc9f93ee4f6f435
+      label:
+        file: label.h5
+        shape: [128, 256, 256]
+        dtype: int32
+        array_sha256: b567d39d61e29a3682b9333bf3e61048883e1d26c07fe782ac90eb3baca107df
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v01_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [128, 256, 256]
+        dtype: uint8
+        array_sha256: 7a662402d033cfe722d249913fc6173ed47474b5baeade87a6ad7329b352b057
+      label:
+        file: label.h5
+        shape: [128, 256, 256]
+        dtype: int32
+        array_sha256: 655f71731f39292995edadde6534f026c3c73b7b1e98c2311c477667b8c86b89
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v02_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [128, 256, 256]
+        dtype: uint8
+        array_sha256: 9ed5262af51a21081081b48972a99d7e5a2e61f91a75c56ea9adeea4fc203d2b
+      label:
+        file: label.h5
+        shape: [128, 256, 256]
+        dtype: int32
+        array_sha256: be11bb013c4cf9d8f9d50904b2c33932113a489e489422e911a5b3cf5cfb022d
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v03_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: 27c6c7e7402ef162026ea75c6af41345674d504706a8412b1684c8ce512678e9
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: e656f043f40405d37da16f375bc3d22d47794332648359791a1aff975dfb0032
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v04_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: 89286edfecb8764f8c61f9ee955fc61de55caf11b12d81c5ed567f0101969814
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: 8dfc481a66a845fb73e6abb08d012d37badaa26cf9ef28251e255ec8abd68a45
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v05_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: 792a2fa2d6a0a5ebd3fe91d05850e581485b80ba5ec697925eef276b0b6e160e
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: 899e5792fe4a2eaa3211aad2327569e6af4d2a501782b36183fdabcd99ca378d
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v06_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: 8490fa6fcd0f0f772df063ddfb49c8e75c12c415d8877d1e4fa4080cf48efe8b
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: dc27804b367c761b650790ecb34e54759feaf898b81edb88ff86c3708a26de14
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v07_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: 500826b7d3abc4a859e08b6d3a3aa0058eabe825a844031de66071095ded5bb8
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: a666cbf4b7c29c4c2b99909b945649da784e0c73346aacd756209ce759205581
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v08_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: c66e47583efd1659fc413331f55f19bbc3ac7531769e14f0922bcd468d2d6829
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: 3f18721985552349c9b9bcd743533289dc91004e14e896d588b8ca8e48b4b800
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v09_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: be7a18186e67a71e7f6e7dfae36fb5a161ecfd7000893894e427f3d2752a0433
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: 2cff4613f1626132cd7a83f1c2fdb408a1e4ee44926988bb7ea77d0c7a4dbda0
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v10_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: abe3c32a6bfcf55c6c0238575f38febf9ee0d44ea7c4a37bdbef234ea5a6d537
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: 3247b5b4431e2aaf02c38c3fd5f9b9724584a7bff96ed441960c37b50ddee560
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v11_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: 599636e3baec56e6e972a3ffed3689921c2589082a8b01e31644bbbba1d60d37
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: 95b57f01f7e15d81c3f5c9246ede40102d3df965893f91c341295f4e28a84220
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v12_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: ac854d387f8fee3e59793d4282fcc30e4941ecca769fa1eea8428180a8674071
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: 14dd3af10a6bca5b76a9fafb61077d14ae8b918b3d2bb6e3784601e85d23c24e
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v13_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: 403694763b00015278a3bbfa0bb7af85189475fc9a37b5fedc850b8abb182b77
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: 2bf391e13ce4282a78e7b4912c13069aa8ad492227dafb70c60afe39d41f83c7
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v14_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: f6dd5d4723d4ecfc73af2b855ff7bedeba59d7ad443f47153462da0e625d3e5f
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: b5daf5138e0b380c63d58f7332c35891df5d4bf0175de9e3d049c17448dc1c19
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v15_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: c9888368b5e1d81f643bd3d808653321877687abe32911a08646be35ea51ccd0
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: 4c76bece9a4ca802cf739fb054646175f654a4e73b7cf0bbe1dcced34a49050f
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v16_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: d2c2d364c008320b1d90e88d76de4f6becabbad803762eb2fea816981da9d2b2
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: 33855ea7826007a11c8dfeedd840e10301cd4416b178f0bc97dcdec337a093c4
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v17_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: 9154867839cfeebf657a5ce0595b043ea45cf4e87df4f446942901c04244a66f
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: 39478e0315813499ff75bcc44320f3ce1f93c3b395ec44f918afae491883d273
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v18_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: 05c52a07006585988b1757a80ba48e9c53e2c36ad25fbbdde81ee8e1af0d4dd0
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: debe3cd68093547d3e751afdb281d4e75447fe084b1473d08ebf4b884ae19a7e
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v19_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: f062c517499692c8c55ae379e1a43b9b2b68f5627391db5ca2d057407ba3ac0c
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: 4d8d482ef63b7f08166d7836741d5a76761c699c9f56c8754dd94da555a4c2fd
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v20_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: fb0fa87a3f565a916a40963e7ec1f3b510c7f60b8eba5e2afb5c18060aed45fd
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: f0a2c3c036e0deb8478e7fdf097feb0d585ee5726bb532b5163609f287929e28
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v21_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: b8c81e793c23200dafeb4a7882d896f4d3cbf4942cd687aee8207b987a446104
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: 62ab2602c87f53553ada503e1a8172e04eb3effa6b38016d6a230a6d422285d8
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v22_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: 7dfbbbe0e377390dcc985b4c0037aa548650e1024f6151b30fcbb185a30d5876
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: 1586f541433e797e4a5d618ebd78ef4a5f542338248ada5c43ba61c997b401aa
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v23_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: 7654db18ccd01481fff96ec702b4b28c6ccf7aec2a18a2352f8e5665c6fc17fb
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: 92bfa14b5daf278e57bed064d1385394115811fb8363abf955eb59e78b6ecb03
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v24_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: 21e3c4f94f5606caed000d775ea077b3000ccc8679d5e0c40e62dc94e4c83e1f
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: 4e2f6eceec7f2f4101370822ad55e9c9f8a85a7037ac47b89106344cfcd606ee
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v25_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: f045da509e27739460961a3cff3a917e6aa92922ace23bd1dcba52e86cb93c22
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: d1b67f23fe5f1331b594a822634b6cef976ac7fcc45f2871a306085b01c1f80b
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v26_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: 42acad76efbc8d12c828c4e3ef5e4d9d942ae34b4c476635274d83042b142b30
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: c9a7588687596c27f7b67291afca215ae83f8c86a87763fd0d4f3e6ffffa95a0
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v27_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: 7b5aa715ab3c568dca0736ea0f71619b71477f30f10036c55572b5b1267d4323
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: 3d910c4c48d537fa7e612d10f2b3640f1c4cb0048e8bb3a82098fe0b2c280764
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v28_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: 8220fe58f2ce132839855c5437bb48d979d33d122e27411a649edfc272d908a6
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: a8a9c083bb268e63b1bcf96b3d70de8cc970428732ac4b6226aa7f5e64e4ce64
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v29_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: f56e0860eb8c5dcbf3e9ec8c29074c3e7865a0753cb5e9ea88974f1d23df109f
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: 0e1bcf8db2f5b022128bf5dee2c5dc433c3a68a39def16c41e4068e6e036d32b
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v30_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [128, 256, 256]
+        dtype: uint8
+        array_sha256: 58de5e892ddca0c79dd5f4e0cca5b4a274546e0c0f2368ba1e44265b1ae24e20
+      label:
+        file: label.h5
+        shape: [128, 256, 256]
+        dtype: int32
+        array_sha256: 58ed7fe7c0386a436c1ce4c084bf6b9c60e0c9a32e8feddac75186219078759b
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v31_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: 6469994df295dac3d81f8e8ad0b2c13cf7d70f2537fba9bf8249ab77441a7944
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: f530c54ca9b1e6731564553f900bad4dde61bcda3208eea8a2f2f02b0111e5e9
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  j0126_v32_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [150, 150, 150]
+        dtype: uint8
+        array_sha256: 2c64fe27cab036119ded9dca39357b87d1d904475e4ac459b557843648b89e81
+      label:
+        file: label.h5
+        shape: [150, 150, 150]
+        dtype: int32
+        array_sha256: 611ed109e18562f01ffa42f217d6f9fcb34ed4f694d7b58be5b8f60716b981d9
+        ignore_value: -1
+    voxel_size_nm: {z: 20, y: 9, x: 9}
+  kasthuri_v00_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [256, 256, 256]
+        dtype: uint8
+        array_sha256: 8298d6c2df89cf6b02ead4204e26257b8953cf0df5bf58037ec2cfe1e6be10eb
+      label:
+        file: label.h5
+        shape: [256, 256, 256]
+        dtype: int32
+        array_sha256: 46974a2e918d3e3fcb57a204fbe1a3780f02f4683a0b024f30d64b32947deb79
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v00_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [256, 256, 256]
+        dtype: uint8
+        array_sha256: 7993daa57f09507a7e9490b9dadbc5003237f25b2b7268bfc818ff1d2671a7a2
+      label:
+        file: label.h5
+        shape: [256, 256, 256]
+        dtype: int32
+        array_sha256: e134d0909cd26882fc248a30d4a6ecc05739c140f310dd24420ac82140ece996
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v00_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [256, 256, 256]
+        dtype: uint8
+        array_sha256: 504e46c2806d9f9ab2ab071538718c534e85f812abb4006007832fc9af6e72e2
+      label:
+        file: label.h5
+        shape: [256, 256, 256]
+        dtype: int32
+        array_sha256: 3c73af0f78b26fa6c9a569c0a419be9ba77360ea561b041302e9c658178a7a53
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v00_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [256, 256, 256]
+        dtype: uint8
+        array_sha256: 0148a2ca5f849d19816c75bb2fc853f2d91d4b7124d88d70c08ba220c69a5f27
+      label:
+        file: label.h5
+        shape: [256, 256, 256]
+        dtype: int32
+        array_sha256: 1c5c48eee2419e2dd57dc5387d873c43fee9dd6abbc5d5ca8d2e570c27c4df91
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v00_z1_c04:
+    fields:
+      image:
+        file: image.h5
+        shape: [256, 256, 256]
+        dtype: uint8
+        array_sha256: 5af5ba9519067da2d5b10dc3e39c6e5e6bf557d50461553813a0e011104bf591
+      label:
+        file: label.h5
+        shape: [256, 256, 256]
+        dtype: int32
+        array_sha256: 8384fc5c0ac1765742727959b2df1e1137f884a0580f950de9b40848d8e399ef
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v00_z1_c05:
+    fields:
+      image:
+        file: image.h5
+        shape: [256, 256, 256]
+        dtype: uint8
+        array_sha256: d5987df419b79310c2ccd9893a44f9c1413ccd4e51e3c2da98d4020d6efdddd4
+      label:
+        file: label.h5
+        shape: [256, 256, 256]
+        dtype: int32
+        array_sha256: 13495102ed10e967af221844c80ad7e24d3066b901398368b06485200cd57e05
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v00_z1_c06:
+    fields:
+      image:
+        file: image.h5
+        shape: [256, 256, 256]
+        dtype: uint8
+        array_sha256: a695ee0b1368070c44e21965b5c40427e4db86e7e37bc48cc2a46759bc0a85c0
+      label:
+        file: label.h5
+        shape: [256, 256, 256]
+        dtype: int32
+        array_sha256: 33f9f12d4c2eebd42a7375e10461d8319667b0113cc19076d348c8d547bd6d6a
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v00_z1_c07:
+    fields:
+      image:
+        file: image.h5
+        shape: [256, 256, 256]
+        dtype: uint8
+        array_sha256: 7b0ace46dc1ec8a9ae2f9fdc6bcb9ebfd223fcc3f453d651bf9fc1b22c6772cd
+      label:
+        file: label.h5
+        shape: [256, 256, 256]
+        dtype: int32
+        array_sha256: ec2f3ad32663512dfe1f7d650ea9713d1d18ceaaf6a6673e95a0068e728dbc17
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v00_z1_c08:
+    fields:
+      image:
+        file: image.h5
+        shape: [256, 256, 256]
+        dtype: uint8
+        array_sha256: 8de03b779304db648c603587c4c963811851374229d8e960ff9f181dc0a9d902
+      label:
+        file: label.h5
+        shape: [256, 256, 256]
+        dtype: int32
+        array_sha256: 92be88ee2a8c5bd77e5b52f8ec8e535dd30d6be254da7ca5dc3cbf15c5b17ced
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v00_z1_c09:
+    fields:
+      image:
+        file: image.h5
+        shape: [256, 256, 256]
+        dtype: uint8
+        array_sha256: 511161e211d0038125d35cf6738d1eabe1b16d2bff131c580acd431fa9a77ae5
+      label:
+        file: label.h5
+        shape: [256, 256, 256]
+        dtype: int32
+        array_sha256: c6a6dfaa1139040c59306a3f305286ab285606d51fe2491be4b1042864605af2
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v00_z1_c10:
+    fields:
+      image:
+        file: image.h5
+        shape: [256, 256, 256]
+        dtype: uint8
+        array_sha256: 86299ee0ca56a0eed9138d9e1e65492ac7a84f9a83f39a1f4fab366de3a20ac9
+      label:
+        file: label.h5
+        shape: [256, 256, 256]
+        dtype: int32
+        array_sha256: f93f0da6f136cb1cbb41a1a641b8c8476992fa2600de942280a40d5594bd4340
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v00_z1_c11:
+    fields:
+      image:
+        file: image.h5
+        shape: [256, 256, 256]
+        dtype: uint8
+        array_sha256: d01c9980d8eb7b710f416cb3ace1e404d4567a22f6490cc25e849f8cc860edb5
+      label:
+        file: label.h5
+        shape: [256, 256, 256]
+        dtype: int32
+        array_sha256: c208d06c21ae01c5dc98976211698096ea3734526ba391bbc6dc81447a10bf9f
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v00_z1_c12:
+    fields:
+      image:
+        file: image.h5
+        shape: [256, 256, 256]
+        dtype: uint8
+        array_sha256: faff70942bb329f8fefa993a239d1fd8622f2eb2a927ea6ecc5ff1c070e4451c
+      label:
+        file: label.h5
+        shape: [256, 256, 256]
+        dtype: int32
+        array_sha256: 4326102dcad394820de195191ade21dbe3178bd5e48f496784b944089db1454b
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v00_z1_c13:
+    fields:
+      image:
+        file: image.h5
+        shape: [256, 256, 256]
+        dtype: uint8
+        array_sha256: ed36ca6fb33cea4337d134dadfc38df3d035afc8dec19329621fbddaefd6946f
+      label:
+        file: label.h5
+        shape: [256, 256, 256]
+        dtype: int32
+        array_sha256: 5d65f64f8b8a24b875f8e5f0e930080649a1ce58c2f7466bc38f91cfacc09df9
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v00_z1_c14:
+    fields:
+      image:
+        file: image.h5
+        shape: [256, 256, 256]
+        dtype: uint8
+        array_sha256: 6bea64cac48ea8f3a06d0a6ad145b47f54b3d2cfcfa4070ccad2fb4836d9e00a
+      label:
+        file: label.h5
+        shape: [256, 256, 256]
+        dtype: int32
+        array_sha256: 5c61ab1a752165bd4a5e9a38b8bbca3127418a44fcc5a29e1fe4e302ab4cf685
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v00_z1_c15:
+    fields:
+      image:
+        file: image.h5
+        shape: [256, 256, 256]
+        dtype: uint8
+        array_sha256: ca92798d3edbb483038ff7a0d8fcbc25c7c60a303803a83545e0719473512fbf
+      label:
+        file: label.h5
+        shape: [256, 256, 256]
+        dtype: int32
+        array_sha256: 62dd0256d4ecfe91d5a35571adabf7b6ec98bad1cd3faef4988c912604a07ad6
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v01_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [100, 256, 256]
+        dtype: uint8
+        array_sha256: 4d83129c4b1287be9d500889d7275b3be35538605b5935601f3528108afce976
+      label:
+        file: label.h5
+        shape: [100, 256, 256]
+        dtype: int32
+        array_sha256: 70b4cc6e100320944cbffa8f0fc2651d5142d83e4be43b747d85a31127580b91
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v01_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [100, 256, 256]
+        dtype: uint8
+        array_sha256: f558c75fbb8be0a0eadeb770c9ada2de5f3f9c91c3450870a0de306e2b1b5e13
+      label:
+        file: label.h5
+        shape: [100, 256, 256]
+        dtype: int32
+        array_sha256: 050d11b66caeb9a8142e1ef7d938dae06ff35bbd0f73f1c1e785594243d1b005
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v01_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [100, 256, 256]
+        dtype: uint8
+        array_sha256: 243c5993bdbfba5520cf6d6608b485fcf7328fdb65e9b47c98d42e5eda252dc5
+      label:
+        file: label.h5
+        shape: [100, 256, 256]
+        dtype: int32
+        array_sha256: 1f67f06fef5f13ea57f2723c62b118205a25bcbc5e7f8cb2f5ce7a2b4c6961cf
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v01_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [100, 256, 256]
+        dtype: uint8
+        array_sha256: 589c3c9c92212bc03f69ffc4f61a561ae692b5f4e3aa40b37aa56ec4cce2f4d0
+      label:
+        file: label.h5
+        shape: [100, 256, 256]
+        dtype: int32
+        array_sha256: 8083aea517620e8a9173f37086dd60c72c59d890dea67ea8305ec6436b71949c
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v01_z1_c04:
+    fields:
+      image:
+        file: image.h5
+        shape: [100, 256, 256]
+        dtype: uint8
+        array_sha256: 3572ca3f1dd38f65a7e4241b2e26ea4bdb1755560ff830c49a1b25627e7a7afb
+      label:
+        file: label.h5
+        shape: [100, 256, 256]
+        dtype: int32
+        array_sha256: e3e61d011393888c896245d32c6127fd261ceff070d68554122e7b095a933e95
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v01_z1_c05:
+    fields:
+      image:
+        file: image.h5
+        shape: [100, 256, 256]
+        dtype: uint8
+        array_sha256: 5479779f0541bcc51419416dfe5480d5518ac29563e7cebae787a85132220416
+      label:
+        file: label.h5
+        shape: [100, 256, 256]
+        dtype: int32
+        array_sha256: 595f7c682335482f95f38a7e1f322e964153e568d1d7094f9b784df5e3da1c2a
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v01_z1_c06:
+    fields:
+      image:
+        file: image.h5
+        shape: [100, 256, 256]
+        dtype: uint8
+        array_sha256: 25c100b5db58b036e8b9667bd5239954ca07d2178ab782b8b25d6e9560555cc6
+      label:
+        file: label.h5
+        shape: [100, 256, 256]
+        dtype: int32
+        array_sha256: b43876168449e9a1358c82f30cb9a2f0af96b59f9bdebd1c7b88fb24af660b11
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v01_z1_c07:
+    fields:
+      image:
+        file: image.h5
+        shape: [100, 256, 256]
+        dtype: uint8
+        array_sha256: a867825d6c0b3f488e357c221bfc68c3e74451aade669da527300e2d8c77c8d2
+      label:
+        file: label.h5
+        shape: [100, 256, 256]
+        dtype: int32
+        array_sha256: 979e919c92436919f554109de3e46a27faff9646bed49d0067aaff2aa80627a1
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v01_z1_c08:
+    fields:
+      image:
+        file: image.h5
+        shape: [100, 256, 256]
+        dtype: uint8
+        array_sha256: b8df67e56eb5dcb5c5f8d4f68335dd46d4cf78f5f920348e5dcac4455b0e152a
+      label:
+        file: label.h5
+        shape: [100, 256, 256]
+        dtype: int32
+        array_sha256: 1ed5307c5c6173de41eb2d13334ce25f0cc6a9837583d99c99440f19608311f5
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v01_z1_c09:
+    fields:
+      image:
+        file: image.h5
+        shape: [100, 256, 256]
+        dtype: uint8
+        array_sha256: ab39c62bd99db8d265b071ef29985ca88fe02fff4c5b2514dda9476fc8fc29b1
+      label:
+        file: label.h5
+        shape: [100, 256, 256]
+        dtype: int32
+        array_sha256: 04b288aa8bbbb2cb875316df82beeb1bf2c000668058675a8c1f333a64db1b5b
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v01_z1_c10:
+    fields:
+      image:
+        file: image.h5
+        shape: [100, 256, 256]
+        dtype: uint8
+        array_sha256: 6b12be4dccd5697e1943c12548629d42a924963ddf64f532e7d901adaeaeaff4
+      label:
+        file: label.h5
+        shape: [100, 256, 256]
+        dtype: int32
+        array_sha256: a38c3cdad633778b27c0505921ab457065b27eb87f7d17d5b4e2220719405e85
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v01_z1_c11:
+    fields:
+      image:
+        file: image.h5
+        shape: [100, 256, 256]
+        dtype: uint8
+        array_sha256: 949f23b113a17768318e0191dae437d57854badae4640ecf96306912b5470f10
+      label:
+        file: label.h5
+        shape: [100, 256, 256]
+        dtype: int32
+        array_sha256: 8b0fc6a08c2d9ac0e662782891be7824fe886e465c5d2a70e0430458bca50be7
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v01_z1_c12:
+    fields:
+      image:
+        file: image.h5
+        shape: [100, 256, 256]
+        dtype: uint8
+        array_sha256: a9da6a93fd5a80eb761813efd43b302de5b7f82016fcb1c2201ab5011377cca0
+      label:
+        file: label.h5
+        shape: [100, 256, 256]
+        dtype: int32
+        array_sha256: c601f47dc5f398df099b55a5293e0a056e4db895e424800ef3af14ba41fec26d
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v01_z1_c13:
+    fields:
+      image:
+        file: image.h5
+        shape: [100, 256, 256]
+        dtype: uint8
+        array_sha256: f0a49568ec1fc9fe582cf9b3638cf3b92c8a3d710d695a9ae81dbf9a4352fa42
+      label:
+        file: label.h5
+        shape: [100, 256, 256]
+        dtype: int32
+        array_sha256: 2ae8a78b1c1c4e09c2be9cce69b4cfe7558f9c851c753c0965406541eb5edd23
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v01_z1_c14:
+    fields:
+      image:
+        file: image.h5
+        shape: [100, 256, 256]
+        dtype: uint8
+        array_sha256: a5db491a738e2d940f81343135563f2f4f2870eba95514b815c2725bbce75c48
+      label:
+        file: label.h5
+        shape: [100, 256, 256]
+        dtype: int32
+        array_sha256: 30c69581512200453c320114955d8708a3f9aa437f52bd6492ab2ca4d9b41a75
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  kasthuri_v01_z1_c15:
+    fields:
+      image:
+        file: image.h5
+        shape: [100, 256, 256]
+        dtype: uint8
+        array_sha256: 64e37b4b3a3f68611c165b24ca0f98ee1f7d1f7cacc66793cd097b57927941f4
+      label:
+        file: label.h5
+        shape: [100, 256, 256]
+        dtype: int32
+        array_sha256: 4719e31be00976339ef121d94118b4297c6d2407e49dd73ab2711cd8f8b48162
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 6, x: 6}
+  mira_adwt_v00_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 341, 341]
+        dtype: uint8
+        array_sha256: c83e2a7bf81ef2b3d0088e38579b2d5c53715d6d0886dfd63677928ed257c073
+      label:
+        file: label.h5
+        shape: [50, 341, 341]
+        dtype: int32
+        array_sha256: 135f6e4e225b2b6cbb6627035e976001ebb68fa127b5b6b59911c5b205399162
+        ignore_value: -1
+    voxel_size_nm: {z: 50, y: 8, x: 8}
+  mira_adwt_v00_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 341, 342]
+        dtype: uint8
+        array_sha256: 201eb6a9bbd3b8218019cd5e90b33baa234690fbe134a003507ddd516df77f30
+      label:
+        file: label.h5
+        shape: [50, 341, 342]
+        dtype: int32
+        array_sha256: 647a78535434ec05ec4c941c9dc5c092e3099edc240ddd54e3f2f997cd19a068
+        ignore_value: -1
+    voxel_size_nm: {z: 50, y: 8, x: 8}
+  mira_adwt_v00_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 341, 341]
+        dtype: uint8
+        array_sha256: 2187cdf84b375e71b4d0df86c62e01a70f37c80b2d043cb0074e98743ab6c483
+      label:
+        file: label.h5
+        shape: [50, 341, 341]
+        dtype: int32
+        array_sha256: 2544d090a040f448186a0bed2f83407480ca91154b0939e92413d17cea8a5ec7
+        ignore_value: -1
+    voxel_size_nm: {z: 50, y: 8, x: 8}
+  mira_adwt_v00_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 342, 341]
+        dtype: uint8
+        array_sha256: b7969e0f8bdb0c3d7f8dfcd974475ba29670ff30c6068409905bcbb45b584292
+      label:
+        file: label.h5
+        shape: [50, 342, 341]
+        dtype: int32
+        array_sha256: 275d8fe76e3b5fefbc2a76580e604d87b2d77367bb43d6c0edaf8c58e9898879
+        ignore_value: -1
+    voxel_size_nm: {z: 50, y: 8, x: 8}
+  mira_adwt_v00_z1_c04:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 342, 342]
+        dtype: uint8
+        array_sha256: 9d42d1bbd77051e7895eebdd66f7cc96b5e228c6734460b529ef97e65b9019bf
+      label:
+        file: label.h5
+        shape: [50, 342, 342]
+        dtype: int32
+        array_sha256: a346f7cc60413cddcb784b5b3b829866c29fc5d05efb247695381702ea20eba7
+        ignore_value: -1
+    voxel_size_nm: {z: 50, y: 8, x: 8}
+  mira_adwt_v00_z1_c05:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 342, 341]
+        dtype: uint8
+        array_sha256: 30bbbcb8a87694d5544f751f383095cb8f421b6941c40be2b7c294b0b1f6c977
+      label:
+        file: label.h5
+        shape: [50, 342, 341]
+        dtype: int32
+        array_sha256: b98404838cac7b3e46ac62e51a3b3acc28c40922211eb87b54947cf1b33417f5
+        ignore_value: -1
+    voxel_size_nm: {z: 50, y: 8, x: 8}
+  mira_adwt_v00_z1_c06:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 341, 341]
+        dtype: uint8
+        array_sha256: a57a9110951b59ebb38979a58c239f5acb81d4aab95270fec42cc0c951251626
+      label:
+        file: label.h5
+        shape: [50, 341, 341]
+        dtype: int32
+        array_sha256: 968356dc9d610c808563e17d6feb5b36b9bc745a5ec97ba0df47073d081ae104
+        ignore_value: -1
+    voxel_size_nm: {z: 50, y: 8, x: 8}
+  mira_adwt_v00_z1_c07:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 341, 342]
+        dtype: uint8
+        array_sha256: ccec12f6f4e0a8f597696e22abb7f09d76b6559898120fd70840da79efe69bdf
+      label:
+        file: label.h5
+        shape: [50, 341, 342]
+        dtype: int32
+        array_sha256: 481a761c0bd58eb00e909f32a4274df45c5aa410dc0c4a34defad64c60f049b0
+        ignore_value: -1
+    voxel_size_nm: {z: 50, y: 8, x: 8}
+  mira_adwt_v00_z1_c08:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 341, 341]
+        dtype: uint8
+        array_sha256: 9ecffcc23eefa17973837a0cbb9b9daff1e954089b69c259786f2aa0055e44f6
+      label:
+        file: label.h5
+        shape: [50, 341, 341]
+        dtype: int32
+        array_sha256: d9232ca05201617f4766b35f37b5df76e2ee0e5604faae156e41730596c99b26
+        ignore_value: -1
+    voxel_size_nm: {z: 50, y: 8, x: 8}
+  mira_adwt_v01_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 341, 341]
+        dtype: uint8
+        array_sha256: 5bc85878873d1c9b5606b1c511281fe68d5f14a6ed32096b50aeb0006e238415
+      label:
+        file: label.h5
+        shape: [50, 341, 341]
+        dtype: int32
+        array_sha256: 13cfcc8b7f9c9426462261432c11b315c95696613ea75a7a4d1a6a45d6335d3f
+        ignore_value: -1
+    voxel_size_nm: {z: 50, y: 8, x: 8}
+  mira_adwt_v01_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 341, 342]
+        dtype: uint8
+        array_sha256: a35ce125697a2cd34c55b2ccd7e9e6c6fc006b21bea2015566cc79ebe5fdcb83
+      label:
+        file: label.h5
+        shape: [50, 341, 342]
+        dtype: int32
+        array_sha256: 833f6b1b365c60d5dc7830d5430b3542f8d343b5c6e122c15a5c27222c346714
+        ignore_value: -1
+    voxel_size_nm: {z: 50, y: 8, x: 8}
+  mira_adwt_v01_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 341, 341]
+        dtype: uint8
+        array_sha256: 8822bce098cf3171c78d3136d535edac5ce927d3ae2b16d66c323c2c489ce948
+      label:
+        file: label.h5
+        shape: [50, 341, 341]
+        dtype: int32
+        array_sha256: 888afa688316dbddbaf8bf2422b79a9298ba0ae4e5b5cdf2aa223d216ad3be23
+        ignore_value: -1
+    voxel_size_nm: {z: 50, y: 8, x: 8}
+  mira_adwt_v01_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 342, 341]
+        dtype: uint8
+        array_sha256: 1acd306599820847cd2225b7faeee5f08d9378c7fd72de8803379c2eeb71964c
+      label:
+        file: label.h5
+        shape: [50, 342, 341]
+        dtype: int32
+        array_sha256: 244b20c7de7c2113a134620c00c218ec18bb17c59a05bf602c0858f7c59b8f14
+        ignore_value: -1
+    voxel_size_nm: {z: 50, y: 8, x: 8}
+  mira_adwt_v01_z1_c04:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 342, 342]
+        dtype: uint8
+        array_sha256: 8613860400eccfd51a8ffd75ee6763c33e4c205a14149974a4c47526f287bdb8
+      label:
+        file: label.h5
+        shape: [50, 342, 342]
+        dtype: int32
+        array_sha256: 8d7b5ec9ed8a916783787758e5336f7431c19984799c1c4ca637f78f1bb1a372
+        ignore_value: -1
+    voxel_size_nm: {z: 50, y: 8, x: 8}
+  mira_adwt_v01_z1_c05:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 342, 341]
+        dtype: uint8
+        array_sha256: 4eb835cc81bc3840cb8b5c3e3b0802704b7ce271f41599570b8bb92468acc5bf
+      label:
+        file: label.h5
+        shape: [50, 342, 341]
+        dtype: int32
+        array_sha256: d9571eb75a60fdfde24b997b55bb354f9337a8597b1fdd1f8490e7776f2f92da
+        ignore_value: -1
+    voxel_size_nm: {z: 50, y: 8, x: 8}
+  mira_adwt_v01_z1_c06:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 341, 341]
+        dtype: uint8
+        array_sha256: 9694267149c39d626c573e0c0896d5db5f2c08d92a4bfd470e33d8a47df41ae7
+      label:
+        file: label.h5
+        shape: [50, 341, 341]
+        dtype: int32
+        array_sha256: 8fb3cc903f0f414200ae3a86947bf0d6677e567d84b9f02b56163dee6f19a2ad
+        ignore_value: -1
+    voxel_size_nm: {z: 50, y: 8, x: 8}
+  mira_adwt_v01_z1_c07:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 341, 342]
+        dtype: uint8
+        array_sha256: 678817dfb4dde00fba03bfed1c41640fe1824d6957fe28a62c9ba95dc8fc22c0
+      label:
+        file: label.h5
+        shape: [50, 341, 342]
+        dtype: int32
+        array_sha256: 0cedb4e14087be263c6d30d9cc64424b46d603ca8e23b10b8a6c182c10b40aaf
+        ignore_value: -1
+    voxel_size_nm: {z: 50, y: 8, x: 8}
+  mira_adwt_v01_z1_c08:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 341, 341]
+        dtype: uint8
+        array_sha256: dcb37fbef7e780b320c2f44dbde3e74469c3c3c598e1f1fcc48cbc6e86b4c66e
+      label:
+        file: label.h5
+        shape: [50, 341, 341]
+        dtype: int32
+        array_sha256: a1fa978835118aa4494925b7a36392c0f77120a2f3479d9e299c8b8f2e940cc8
+        ignore_value: -1
+    voxel_size_nm: {z: 50, y: 8, x: 8}
+  mira_adwt_v02_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 341, 341]
+        dtype: uint8
+        array_sha256: 33ee09c7c3498682f31c95610e24383da02d8aa5dadbe67117ff63885c982502
+      label:
+        file: label.h5
+        shape: [50, 341, 341]
+        dtype: int32
+        array_sha256: 2f1294929ccf4479e6a63d314d73ba1731837eec92d7ec3c3e9f2199c077fe6a
+        ignore_value: -1
+    voxel_size_nm: {z: 50, y: 8, x: 8}
+  mira_adwt_v02_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 341, 342]
+        dtype: uint8
+        array_sha256: 4d4076f5bbc44ca745abfc39b1def724da606c0beebaedc730c124ec759ddccf
+      label:
+        file: label.h5
+        shape: [50, 341, 342]
+        dtype: int32
+        array_sha256: 8b194db3be7b5aa783f1e0f6c38c9344a1edc763507297c258ed6e931c492734
+        ignore_value: -1
+    voxel_size_nm: {z: 50, y: 8, x: 8}
+  mira_adwt_v02_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 341, 341]
+        dtype: uint8
+        array_sha256: ca33b1bcda669d05b2113792317915425dbe82c5cf8680525c86168a74d307b5
+      label:
+        file: label.h5
+        shape: [50, 341, 341]
+        dtype: int32
+        array_sha256: a18ebe70a10b22fed64f39cc50f9f7220eba10df17946e4f3fec499aab4ea0ab
+        ignore_value: -1
+    voxel_size_nm: {z: 50, y: 8, x: 8}
+  mira_adwt_v02_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 342, 341]
+        dtype: uint8
+        array_sha256: d53fe185267c54f16a36303608374d2ca8724b831980fb4839bdd18733d9a670
+      label:
+        file: label.h5
+        shape: [50, 342, 341]
+        dtype: int32
+        array_sha256: fff8d9b8a074e32d9af4b4d03ce02deb58ea3c33070ed983800a52566b793aaa
+        ignore_value: -1
+    voxel_size_nm: {z: 50, y: 8, x: 8}
+  mira_adwt_v02_z1_c04:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 342, 342]
+        dtype: uint8
+        array_sha256: 70913bbc4fc3fb82d4c9a4bdb2a5c2b50394b867626197c2730eed2a5d24c9dc
+      label:
+        file: label.h5
+        shape: [50, 342, 342]
+        dtype: int32
+        array_sha256: dfd6d6303f754378473ebe588c652002a8b47dbfb64bc3787895df2e393212f3
+        ignore_value: -1
+    voxel_size_nm: {z: 50, y: 8, x: 8}
+  mira_adwt_v02_z1_c05:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 342, 341]
+        dtype: uint8
+        array_sha256: 9cbe3db15ba23a1983179cf23d9963cc12913d365253e6f582e89413b866c599
+      label:
+        file: label.h5
+        shape: [50, 342, 341]
+        dtype: int32
+        array_sha256: c6cdeeca60f778aef1c0ca5c1bdd3392c9f4555e38c069c8b1d1b0166b4a29fd
+        ignore_value: -1
+    voxel_size_nm: {z: 50, y: 8, x: 8}
+  mira_adwt_v02_z1_c06:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 341, 341]
+        dtype: uint8
+        array_sha256: afee1d5c0520ee4854dcd4b52c2f4f3004dd5a1592402541f330f88fdc660661
+      label:
+        file: label.h5
+        shape: [50, 341, 341]
+        dtype: int32
+        array_sha256: 3cb2361baec0514353b4f87876fe793c225a90071a6c44f7ceee79cd78178338
+        ignore_value: -1
+    voxel_size_nm: {z: 50, y: 8, x: 8}
+  mira_adwt_v02_z1_c07:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 341, 342]
+        dtype: uint8
+        array_sha256: 338ad963430b6c2559a2b8b53cc7c2dac33e7cd351c60078328b086d77f9c7f6
+      label:
+        file: label.h5
+        shape: [50, 341, 342]
+        dtype: int32
+        array_sha256: c897747990ea0ead63a3390ab06cde224d9b7672e0b6ddddedede6729ff46864
+        ignore_value: -1
+    voxel_size_nm: {z: 50, y: 8, x: 8}
+  mira_adwt_v02_z1_c08:
+    fields:
+      image:
+        file: image.h5
+        shape: [50, 341, 341]
+        dtype: uint8
+        array_sha256: 0dfb6c8eaa960260f672bc0087223838523f018785040512f028feba6a29d58c
+      label:
+        file: label.h5
+        shape: [50, 341, 341]
+        dtype: int32
+        array_sha256: 7ec999e808d6ec94894f5857b290ea1dd5b2212a74dd89d1611c5c45ceeeb575
+        ignore_value: -1
+    voxel_size_nm: {z: 50, y: 8, x: 8}
+  mira_fish_v00_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [42, 660, 330]
+        dtype: uint8
+        array_sha256: a35f08119c883659ac04b9c8bf8ba80af9355df493aa8ed18571bffbd73ecdf7
+      label:
+        file: label.h5
+        shape: [42, 660, 330]
+        dtype: int32
+        array_sha256: a42297ceaedc0a773a047c1807fdec74e390a92c9df6cfc64beaeb8d3c9b88e0
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v00_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [42, 660, 330]
+        dtype: uint8
+        array_sha256: 501d55b6ca21174f1c69aa1ecfe97f0a226271b095ce126448554be08d0f1990
+      label:
+        file: label.h5
+        shape: [42, 660, 330]
+        dtype: int32
+        array_sha256: 9890ceff1ad696c3e5e03554035aff5ecb2d576d0f5274f620eb6d8c1c00aa58
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v00_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [42, 660, 330]
+        dtype: uint8
+        array_sha256: 8e3438b747e12cacd7d71424e77044d40e16f4751f53c53ff912ab1c42fc791d
+      label:
+        file: label.h5
+        shape: [42, 660, 330]
+        dtype: int32
+        array_sha256: d5aac4f6caa737c37894608f2e6bcd29c67d3435eac4b0f2d9b8037ed148a845
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v00_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [42, 660, 330]
+        dtype: uint8
+        array_sha256: 76b4a15eae03c38dab587fe51747563ab4c8095b9c865055c91dea9de68dd96d
+      label:
+        file: label.h5
+        shape: [42, 660, 330]
+        dtype: int32
+        array_sha256: 5a96e566e0ecf51f6805cb04aab852b025a29df8b0cbcf3424246c0e509a8eea
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v00_z1_c04:
+    fields:
+      image:
+        file: image.h5
+        shape: [42, 660, 330]
+        dtype: uint8
+        array_sha256: 9eed0c02bc18976896c3ea18abe43eceb3601a0997a0b4ef65d74146b0208f43
+      label:
+        file: label.h5
+        shape: [42, 660, 330]
+        dtype: int32
+        array_sha256: 88fbc55be2eff68c99e3b96c5e002b5f381070c2f35b1fff38657451bda40d32
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v00_z1_c05:
+    fields:
+      image:
+        file: image.h5
+        shape: [42, 660, 330]
+        dtype: uint8
+        array_sha256: cb2574f0c516b568d61ff2f92a67b34c030c16757b5dc5fafbda8bade3ed7819
+      label:
+        file: label.h5
+        shape: [42, 660, 330]
+        dtype: int32
+        array_sha256: 50723123484ce115285d96040d0557f0bbc50000a95310db221aaa2ee9be417b
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v00_z1_c06:
+    fields:
+      image:
+        file: image.h5
+        shape: [42, 660, 330]
+        dtype: uint8
+        array_sha256: 77be517be687550a0888d54dcf5ecfb5aa49310df82a2b55d01b1f894371e7d6
+      label:
+        file: label.h5
+        shape: [42, 660, 330]
+        dtype: int32
+        array_sha256: 5efd1c7cce17ec1e5a5bc5dc0b496aa0abcef240dc78ed510ba365b99374f0f1
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v00_z1_c07:
+    fields:
+      image:
+        file: image.h5
+        shape: [42, 660, 330]
+        dtype: uint8
+        array_sha256: ff9e70373a085ee7c85393d05fcdd111f642e69293ca2f0287c0a5d6bcab2d18
+      label:
+        file: label.h5
+        shape: [42, 660, 330]
+        dtype: int32
+        array_sha256: a0dc9cead5a7aab0e3ab4b1ac90ff0b583a3e198dc289c45b6f82c84eb4a5f3f
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v01_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [36, 660, 330]
+        dtype: uint8
+        array_sha256: 32504c5347eeac2071e9d77aa75de763fd3b2df835c97ea2b63daee4c5c4b8ab
+      label:
+        file: label.h5
+        shape: [36, 660, 330]
+        dtype: int32
+        array_sha256: 3ea988cbbe992da820844da219585f3b6b106f335587302f2cab3150e39a7c3d
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v01_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [36, 660, 330]
+        dtype: uint8
+        array_sha256: 21a9d2f155462571dca811c887432f4407a34540bfc5719e277a069c05476ac9
+      label:
+        file: label.h5
+        shape: [36, 660, 330]
+        dtype: int32
+        array_sha256: 6a110d7ea19723c0928f97c196b82380c0c29c5078d9e9d7838cd5b39dbb5928
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v01_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [36, 660, 330]
+        dtype: uint8
+        array_sha256: 4b0841814b9ff8ef4eb52c1756f78c7013de464612c106cc4d6b00d5d103abc8
+      label:
+        file: label.h5
+        shape: [36, 660, 330]
+        dtype: int32
+        array_sha256: cff884dadb9254c1c6bc39d20c9b53fbfa3292a9a5919a5a3268ca96aafd250d
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v01_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [36, 660, 330]
+        dtype: uint8
+        array_sha256: d1da6e560d2432f870a13850301560785938350c69486f8941d0576c38945209
+      label:
+        file: label.h5
+        shape: [36, 660, 330]
+        dtype: int32
+        array_sha256: dec77b12012221fbb4ccae56d986d3e8dee99f068d04c73e949a28f21baf6d95
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v01_z1_c04:
+    fields:
+      image:
+        file: image.h5
+        shape: [36, 660, 330]
+        dtype: uint8
+        array_sha256: 948778f1679953b3c8512a94336a673a26292096bf5c976d027765934cbc9504
+      label:
+        file: label.h5
+        shape: [36, 660, 330]
+        dtype: int32
+        array_sha256: db30f218c0e0151b9e44bf096903de3bea782fa6a17955f9f64f8b0b6852aba7
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v01_z1_c05:
+    fields:
+      image:
+        file: image.h5
+        shape: [36, 660, 330]
+        dtype: uint8
+        array_sha256: c5dcc009007bf4c8f135357cb8764aaae8b80160407cc97ae02dfc2a9882ecf2
+      label:
+        file: label.h5
+        shape: [36, 660, 330]
+        dtype: int32
+        array_sha256: 3c3f1fd6d508e54110e4a5a1b1bb4a6c4b9269a1b727a15f11247343579fd5fc
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v01_z1_c06:
+    fields:
+      image:
+        file: image.h5
+        shape: [36, 660, 330]
+        dtype: uint8
+        array_sha256: d6ad12ee9faa365d7ad684cc62e2f9d0c2b8050317b354f2a0517ca87a3c8fa2
+      label:
+        file: label.h5
+        shape: [36, 660, 330]
+        dtype: int32
+        array_sha256: 5cb337f092b8c4e18abeb089bf3a5e0798c81a77298bd530c53c8263c3691024
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v01_z1_c07:
+    fields:
+      image:
+        file: image.h5
+        shape: [36, 660, 330]
+        dtype: uint8
+        array_sha256: d98ec72499ac88e28afa112c0c9be690599223cc06d77a926a65664e3f2e3851
+      label:
+        file: label.h5
+        shape: [36, 660, 330]
+        dtype: int32
+        array_sha256: 844f045074baade6a4598e4cc5df55762a96b9c46acddb3454cb67041c0fe765
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v02_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [41, 660, 330]
+        dtype: uint8
+        array_sha256: feeca91291080526f1e3669439072977f244b69f090e27451403242943141ec6
+      label:
+        file: label.h5
+        shape: [41, 660, 330]
+        dtype: int32
+        array_sha256: f76d90e674359922403be31de68bdace8b16db1822e7d9bfd71b59924acb2947
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v02_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [41, 660, 330]
+        dtype: uint8
+        array_sha256: a28ee506bf2bf82213c9b43f2417e005b00279f30ae827d7704237f058ed32ae
+      label:
+        file: label.h5
+        shape: [41, 660, 330]
+        dtype: int32
+        array_sha256: d1b90eb6666ee01f96c2dcb3464c08f80016417902f77b05b49f9c314e146dfd
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v02_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [41, 660, 330]
+        dtype: uint8
+        array_sha256: dc1e3027eb1fc1f1ce3c6cbed76d9b060258837df95cdc05e9331ffc25f054ec
+      label:
+        file: label.h5
+        shape: [41, 660, 330]
+        dtype: int32
+        array_sha256: 76d225edddb3019b589fd4faf0f66cde1ba3990eac34ea48ea0c792f03ba0fbe
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v02_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [41, 660, 330]
+        dtype: uint8
+        array_sha256: 15f93d0feffe8a6e3a30915aac2d4b6af59375aa6adbd271b6bfe180dd55df03
+      label:
+        file: label.h5
+        shape: [41, 660, 330]
+        dtype: int32
+        array_sha256: 3e9847046da7eadd4f93ef157d4beaf360e90f20ddda16059ebae90f37526966
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v02_z1_c04:
+    fields:
+      image:
+        file: image.h5
+        shape: [41, 660, 330]
+        dtype: uint8
+        array_sha256: 390e14ab20789bad8ba6f2f0d22981c89992cb406874fdd7f038bec50fe08bf9
+      label:
+        file: label.h5
+        shape: [41, 660, 330]
+        dtype: int32
+        array_sha256: b852158e5606c904a5ab86cc01427a24584c342eae0a8b419578b559cff4e186
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v02_z1_c05:
+    fields:
+      image:
+        file: image.h5
+        shape: [41, 660, 330]
+        dtype: uint8
+        array_sha256: 3dc5b45b10eb3fe1c9f9eb0518b0cd8d9e59d1b3af05075825df2dd0c8087373
+      label:
+        file: label.h5
+        shape: [41, 660, 330]
+        dtype: int32
+        array_sha256: f919f05e015e9a0f4a9f650413327bae505c9eed1e04dfbea50ee325df0b58c4
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v02_z1_c06:
+    fields:
+      image:
+        file: image.h5
+        shape: [41, 660, 330]
+        dtype: uint8
+        array_sha256: 0eb241d702bdeb9f80372c6f9a2997fcdc772c6b687c20db489268250641a771
+      label:
+        file: label.h5
+        shape: [41, 660, 330]
+        dtype: int32
+        array_sha256: 599ebaa573f2c35e686ddd961da24e3ac426d6e005a73b105b8be4a3adc17dcd
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v02_z1_c07:
+    fields:
+      image:
+        file: image.h5
+        shape: [41, 660, 330]
+        dtype: uint8
+        array_sha256: f0824c7a08189c7d99dc10558e463d3adb44d4949215a2f21d2558a318f68b82
+      label:
+        file: label.h5
+        shape: [41, 660, 330]
+        dtype: int32
+        array_sha256: 6c568303a584d19e60992faeaad8c907842db171dd1e7ecd476eed2b6e1eb07f
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v03_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [36, 660, 330]
+        dtype: uint8
+        array_sha256: 6e4c69430bf4fe1e08af4a5ac3c648261d781ee48f54f5b52759334dbb3a5b6c
+      label:
+        file: label.h5
+        shape: [36, 660, 330]
+        dtype: int32
+        array_sha256: 49086fcf6adf4d320faea5cb5c048c25d915704a9b615a5f8b9dfe88d36d911d
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v03_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [36, 660, 330]
+        dtype: uint8
+        array_sha256: ce53c74e1145c0d5db18684eaeac88b211992a58aad854d09e0326009a63aa7d
+      label:
+        file: label.h5
+        shape: [36, 660, 330]
+        dtype: int32
+        array_sha256: d85f6f5a858c8ab28fe15effd2379a10abcbc0dc92ea47799a985cd91711d635
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v03_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [36, 660, 330]
+        dtype: uint8
+        array_sha256: 4f42d03e2bbc8f22c44f7d25e16693902b0eba7f93d862bf61acb8b09dd5b736
+      label:
+        file: label.h5
+        shape: [36, 660, 330]
+        dtype: int32
+        array_sha256: 7871436267bccb6882d0256aed89409ad26381caa630dc2f9c83d00788fcf009
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v03_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [36, 660, 330]
+        dtype: uint8
+        array_sha256: d56d1dc1bca37a4cfaa01723eae77a6441fcb9145449b36ddd2cb0ef0b595c6f
+      label:
+        file: label.h5
+        shape: [36, 660, 330]
+        dtype: int32
+        array_sha256: e06c1fefec4886503743086150317847007b3bdd119b8c7c5e73753a617fddce
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v03_z1_c04:
+    fields:
+      image:
+        file: image.h5
+        shape: [36, 660, 330]
+        dtype: uint8
+        array_sha256: 8fe41d4a260d627942184dd928084bf1c0cc0c508fee9f9d6114e7adcbaefd45
+      label:
+        file: label.h5
+        shape: [36, 660, 330]
+        dtype: int32
+        array_sha256: 9ff61cc8dac3e75daafaed815ba293c2f9caf9bfed0a8275622468a3de49915a
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v03_z1_c05:
+    fields:
+      image:
+        file: image.h5
+        shape: [36, 660, 330]
+        dtype: uint8
+        array_sha256: 70e7dc6a414a3b203ce445538161caadf833144ae4619c86b158833debe01d6b
+      label:
+        file: label.h5
+        shape: [36, 660, 330]
+        dtype: int32
+        array_sha256: 4b51f5466e12fc30e78cd04c53675dc09dff8b759c6f5e14e8528c9155fe0ff3
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v03_z1_c06:
+    fields:
+      image:
+        file: image.h5
+        shape: [36, 660, 330]
+        dtype: uint8
+        array_sha256: a6a901a8f62eb1c361dd0d4b10cef9ffae1689dda36896c1de22cb4ade345f17
+      label:
+        file: label.h5
+        shape: [36, 660, 330]
+        dtype: int32
+        array_sha256: 6fc4fa23b53f7f1f6885a365748905f66308b6dd0277b07bdb5b40da411bab68
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_fish_v03_z1_c07:
+    fields:
+      image:
+        file: image.h5
+        shape: [36, 660, 330]
+        dtype: uint8
+        array_sha256: a6222cb16dc18b8090b85b3ef9ccabdb3f82459cc643a048b23e407ae702799c
+      label:
+        file: label.h5
+        shape: [36, 660, 330]
+        dtype: int32
+        array_sha256: 03ca1137e4a9b4c24696c0e92c1d1a9fafca2260ebb902dbaca5e07204419641
+        ignore_value: -1
+    voxel_size_nm: {z: 30, y: 8, x: 8}
+  mira_scn_v00_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [61, 696, 475]
+        dtype: uint8
+        array_sha256: e6a93e8c7200176123343ec6ee965bcce98dc671cfa345d3a0ae2e728ff1f050
+      label:
+        file: label.h5
+        shape: [61, 696, 475]
+        dtype: int32
+        array_sha256: 45290615424f98e9b73fd516690243bce273bc908d9da5885e38b6d85154a2ce
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v00_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [61, 696, 475]
+        dtype: uint8
+        array_sha256: f38a5e04e15747847996797c5bc5e9d927e3fe6c970f9d02371217720c55a6a1
+      label:
+        file: label.h5
+        shape: [61, 696, 475]
+        dtype: int32
+        array_sha256: 7038f15b88b47eeb7033111deda736dffe3c94d3200732812268a073be760251
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v00_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [61, 696, 475]
+        dtype: uint8
+        array_sha256: c5b33e05403343164af3d81ac99d59e98a0aa60d54487ae31f0c853a61e5bb2a
+      label:
+        file: label.h5
+        shape: [61, 696, 475]
+        dtype: int32
+        array_sha256: bd3fd81486d641950393b3d6d099c94ddcf953281d1585552b89b84237f29561
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v00_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [61, 695, 475]
+        dtype: uint8
+        array_sha256: 947af1d3d6631c7db7f841b5fcbaf82a71126841e64f53fe2ec0ac80643da634
+      label:
+        file: label.h5
+        shape: [61, 695, 475]
+        dtype: int32
+        array_sha256: 4e75c2b9cdd9ad477c14a4f90f4ba62740a67c01191b9f1c83bf547d25c6dc74
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v00_z1_c04:
+    fields:
+      image:
+        file: image.h5
+        shape: [61, 695, 475]
+        dtype: uint8
+        array_sha256: 1b4bb7d003aa73b5608b411dc809884a56051c5851975c41eece1f210d2a2309
+      label:
+        file: label.h5
+        shape: [61, 695, 475]
+        dtype: int32
+        array_sha256: 14b024f01f1f3d1bc33de2abbe0111306bbe34074131dc0e9109425d3b2cccfc
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v00_z1_c05:
+    fields:
+      image:
+        file: image.h5
+        shape: [61, 695, 475]
+        dtype: uint8
+        array_sha256: 56546387d3167fd7d4b37bbeee999479a70a69a85640c87a67f2db34e9847b66
+      label:
+        file: label.h5
+        shape: [61, 695, 475]
+        dtype: int32
+        array_sha256: 7f26e59d485327e040b0f014291dd7e31cc6ab672a968d7dbf987b7f01d7fb88
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v01_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [40, 495, 330]
+        dtype: uint8
+        array_sha256: 6341b8e811a2d54f72b2de6bd4242ea1f69c01e9a63f76188fdf2d1ff1e8f9ad
+      label:
+        file: label.h5
+        shape: [40, 495, 330]
+        dtype: int32
+        array_sha256: 898df2538bef8dfdfde0473bee6d7e27de1586c71add6f8bab8ec04e4be05e3a
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v01_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [40, 495, 330]
+        dtype: uint8
+        array_sha256: 3f63583bbe6854387c79695f36b61494dfc69b640f296cb14675924bc6d11fb1
+      label:
+        file: label.h5
+        shape: [40, 495, 330]
+        dtype: int32
+        array_sha256: 0c001edce7a279fa012f5f196d9bcaa037224fbac00c5160dbb489728767cb2c
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v01_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [40, 495, 330]
+        dtype: uint8
+        array_sha256: 6953124becda711425e267e6a78c616ffd08aad418a50ee2bc74e75c3c6f5736
+      label:
+        file: label.h5
+        shape: [40, 495, 330]
+        dtype: int32
+        array_sha256: cb972b4e42b0312feafc3b8b810b89541ddf9383434bf65f082d4e40bd1e12fd
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v01_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [40, 495, 330]
+        dtype: uint8
+        array_sha256: cee144a83ed323b15708ae133b46844841a13ad9d3b54afe04d569b3be39262b
+      label:
+        file: label.h5
+        shape: [40, 495, 330]
+        dtype: int32
+        array_sha256: 79a79313377c6deb1c89d7bf36c5917f83f4b81d489e089b7e54a7a55b042f69
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v01_z1_c04:
+    fields:
+      image:
+        file: image.h5
+        shape: [40, 495, 330]
+        dtype: uint8
+        array_sha256: c32ee885789f5de0adb4b435b560b3bcee74e68edc532de4d9d9fdb7ac369c77
+      label:
+        file: label.h5
+        shape: [40, 495, 330]
+        dtype: int32
+        array_sha256: b9a59fbb86bd496fdd647e4608e166b5d3be15dc146f934dda7a6add3d5d65ff
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v01_z1_c05:
+    fields:
+      image:
+        file: image.h5
+        shape: [40, 495, 330]
+        dtype: uint8
+        array_sha256: 387cf95a9cfe89c6cd41985edd07fac5f1aeeea2507feb5221cd8da62e2d93d2
+      label:
+        file: label.h5
+        shape: [40, 495, 330]
+        dtype: int32
+        array_sha256: 0373afd3935e34050279dd2437200489a366879d218837017dd58b50a581ed66
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v02_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [70, 338, 225]
+        dtype: uint8
+        array_sha256: 82e607e66a330d8ba8ffdac05d4e64316cd92d9b2134574a5290ac723c02a8a8
+      label:
+        file: label.h5
+        shape: [70, 338, 225]
+        dtype: int32
+        array_sha256: b4adbfa5a8c6f284217bb35041f94ff9cd7a6bf47e8c0e06261fe987631c7968
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v02_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [70, 338, 226]
+        dtype: uint8
+        array_sha256: b7428bda599f67514c4dc59bbf9f1aca9507faffde7c6cb4c9b6e82174ae5af0
+      label:
+        file: label.h5
+        shape: [70, 338, 226]
+        dtype: int32
+        array_sha256: e55f90f4eb02cbfe45e4dce150b484709a745d7dd17c2995b26de05426238164
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v02_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [70, 338, 225]
+        dtype: uint8
+        array_sha256: 5c7dc535b99814c4017423557192073eb19d0fe2e8ca3c2d9922c5c7cebceff3
+      label:
+        file: label.h5
+        shape: [70, 338, 225]
+        dtype: int32
+        array_sha256: ded4c6fba9fcc270bdbb6231ed5864f1a995b077e47ff4740fa4db9d1f8f24cc
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v02_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [70, 338, 225]
+        dtype: uint8
+        array_sha256: 78656582a598dd648c67ca823b66429de8dd59a05f36c7e3ce8fb4b592dbcf2c
+      label:
+        file: label.h5
+        shape: [70, 338, 225]
+        dtype: int32
+        array_sha256: ee25744c16a3cd3c5bed7b7e06ae4ce09e14db28a2bbcef7cb31b90fb2a1018d
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v02_z1_c04:
+    fields:
+      image:
+        file: image.h5
+        shape: [70, 338, 226]
+        dtype: uint8
+        array_sha256: 4600b59cc0d4a14076db34ebe9141548545b61b0118e800dda10a5ff2d64dd09
+      label:
+        file: label.h5
+        shape: [70, 338, 226]
+        dtype: int32
+        array_sha256: b41bf41ab739866272a59bf7aaf23eba0959dc1606a9644a084b02e812fcb7b6
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v02_z1_c05:
+    fields:
+      image:
+        file: image.h5
+        shape: [70, 338, 225]
+        dtype: uint8
+        array_sha256: 231736e49c8d34bed3941f46abda427829d05291bcdfa4483c0f246e84361099
+      label:
+        file: label.h5
+        shape: [70, 338, 225]
+        dtype: int32
+        array_sha256: 8f3d04c049ee88210533ec6bffc548452505d44d560e1a443549779cb0cca37e
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v03_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [31, 495, 330]
+        dtype: uint8
+        array_sha256: bd8e76d7088120deaf3f3483bf1d9f49bea41cea20cf256203d352d6beb57e2e
+      label:
+        file: label.h5
+        shape: [31, 495, 330]
+        dtype: int32
+        array_sha256: 8a69d3cecabeaf6cfbb184def90f5068381342f455d1ad4d7f1e39af37a9e36c
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v03_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [31, 495, 330]
+        dtype: uint8
+        array_sha256: 038e2dd507477d9210b43f40ff90de9bda0fbadc50daaae9bc13db70c54b5197
+      label:
+        file: label.h5
+        shape: [31, 495, 330]
+        dtype: int32
+        array_sha256: 83a13870bed384fc51b0feb4f8dfd520a6b40a4024e44475643206b25caee59b
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v03_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [31, 495, 330]
+        dtype: uint8
+        array_sha256: 95493895d59451ad4b07a80110b17d0c532b6d5c41913e5121a2f1d6807c71c7
+      label:
+        file: label.h5
+        shape: [31, 495, 330]
+        dtype: int32
+        array_sha256: ee421db1fefb6e362d93fb3fd31b7b7b781d13bd76cd59094d3d90efd590f815
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v03_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [31, 495, 330]
+        dtype: uint8
+        array_sha256: 7fb56675f479d3208d71b8f5a3766a05e817ef22705967844f8713bb326ec6da
+      label:
+        file: label.h5
+        shape: [31, 495, 330]
+        dtype: int32
+        array_sha256: c9ede950e679f636925b72992343ad1cc4e95592ba1b6e445f63eb34a7081ac0
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v03_z1_c04:
+    fields:
+      image:
+        file: image.h5
+        shape: [31, 495, 330]
+        dtype: uint8
+        array_sha256: 147f3de7882aa1f39c5151f8701062ca924d9f3a04f0478f1d38055d5a3fb546
+      label:
+        file: label.h5
+        shape: [31, 495, 330]
+        dtype: int32
+        array_sha256: c8e49bb206a8d2917b3ed07dd423adc9a3684fa3168074c4284e9aaec0f4899e
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v03_z1_c05:
+    fields:
+      image:
+        file: image.h5
+        shape: [31, 495, 330]
+        dtype: uint8
+        array_sha256: 930db343fc5ef9e6192ee0eb51810be7798c7fa43bffa5bbdf2a8dbf3f30c61b
+      label:
+        file: label.h5
+        shape: [31, 495, 330]
+        dtype: int32
+        array_sha256: 988855e2cd8997ef786bf330113c366187b19d126bf3d9216e4c81af508a731f
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v04_z1_c00:
+    fields:
+      image:
+        file: image.h5
+        shape: [31, 495, 330]
+        dtype: uint8
+        array_sha256: f7ea6187a4c0ca594f3547a95da33fb4ec910e2335e41563478a0f947f82c6bc
+      label:
+        file: label.h5
+        shape: [31, 495, 330]
+        dtype: int32
+        array_sha256: 6f504deaf10409ef2434181baa29884a399632dd9f5bdc0ecf4aa25c6aa514da
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v04_z1_c01:
+    fields:
+      image:
+        file: image.h5
+        shape: [31, 495, 330]
+        dtype: uint8
+        array_sha256: 012d47543488797ab9ebaec15f63f24e8f8e571396fdc3b8ee413fa349f59948
+      label:
+        file: label.h5
+        shape: [31, 495, 330]
+        dtype: int32
+        array_sha256: 894a8a21b112f78a99bedf3b3a94ae30fc3b34413c97f9f8cf0e53c0e01770e4
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v04_z1_c02:
+    fields:
+      image:
+        file: image.h5
+        shape: [31, 495, 330]
+        dtype: uint8
+        array_sha256: be48682c2522e08c703d167eaf3e4de9393cac0f9aa1d0836d0e11c8f27244aa
+      label:
+        file: label.h5
+        shape: [31, 495, 330]
+        dtype: int32
+        array_sha256: ca5612d6b01a936e8124c7c77575ab0b6ab183e3943c51f5f567027b94580d38
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v04_z1_c03:
+    fields:
+      image:
+        file: image.h5
+        shape: [31, 495, 330]
+        dtype: uint8
+        array_sha256: 1b2a12b94f9707b147465faa0fdd895b56f6dfcdaa770942e01b905ba0a3461c
+      label:
+        file: label.h5
+        shape: [31, 495, 330]
+        dtype: int32
+        array_sha256: e363be5829f81515038c5ac934c8ced798ff629afa44838e936e417c09a9ca65
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v04_z1_c04:
+    fields:
+      image:
+        file: image.h5
+        shape: [31, 495, 330]
+        dtype: uint8
+        array_sha256: 751fd9fcac817e7f43a0bcf4ac1c185d90fcd0fe2c5e36ab71656441248ea9c0
+      label:
+        file: label.h5
+        shape: [31, 495, 330]
+        dtype: int32
+        array_sha256: df2c72335860eb191e730def8629db54999555c635e36588b6073574593a18a7
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
+  mira_scn_v04_z1_c05:
+    fields:
+      image:
+        file: image.h5
+        shape: [31, 495, 330]
+        dtype: uint8
+        array_sha256: 0db2a8f2df9b2ca4dd9d7119a15a9ab065656f515389818d6663bf51132fb71c
+      label:
+        file: label.h5
+        shape: [31, 495, 330]
+        dtype: int32
+        array_sha256: bdba2c632d2e15c4f8d1dfe528aefe41a218dbecfc4f996f209c5b1926277f41
+        ignore_value: -1
+    voxel_size_nm: {z: 40, y: 8, x: 8}
 splits:
-  valid: {role: test, volumes: [FAFB-1, FAFB-2, FIB25-1, FIB25-2, Kstr, Harris, Ionsem, MicronsB]}
+  train:
+    role: train
+    volumes: [j0126_v00_z1_c00, j0126_v01_z1_c00, j0126_v02_z1_c00, j0126_v03_z1_c00, j0126_v04_z1_c00, j0126_v05_z1_c00,
+      j0126_v06_z1_c00, j0126_v07_z1_c00, j0126_v08_z1_c00, j0126_v09_z1_c00, j0126_v10_z1_c00, j0126_v11_z1_c00,
+      j0126_v12_z1_c00, j0126_v13_z1_c00, j0126_v14_z1_c00, j0126_v15_z1_c00, j0126_v16_z1_c00, j0126_v17_z1_c00,
+      j0126_v18_z1_c00, j0126_v19_z1_c00, j0126_v20_z1_c00, j0126_v21_z1_c00, j0126_v22_z1_c00, j0126_v23_z1_c00,
+      j0126_v24_z1_c00, j0126_v25_z1_c00, j0126_v26_z1_c00, j0126_v27_z1_c00, j0126_v28_z1_c00, j0126_v29_z1_c00,
+      j0126_v30_z1_c00, j0126_v31_z1_c00, kasthuri_v00_z1_c00, kasthuri_v00_z1_c01, kasthuri_v00_z1_c02, kasthuri_v00_z1_c03,
+      kasthuri_v00_z1_c04, kasthuri_v00_z1_c05, kasthuri_v00_z1_c06, kasthuri_v00_z1_c07, kasthuri_v00_z1_c08, kasthuri_v00_z1_c09,
+      kasthuri_v00_z1_c10, kasthuri_v00_z1_c11, kasthuri_v00_z1_c12, kasthuri_v00_z1_c13, kasthuri_v00_z1_c14, kasthuri_v00_z1_c15,
+      kasthuri_v01_z1_c00, kasthuri_v01_z1_c01, kasthuri_v01_z1_c02, kasthuri_v01_z1_c03, kasthuri_v01_z1_c04, kasthuri_v01_z1_c05,
+      kasthuri_v01_z1_c06, kasthuri_v01_z1_c07, kasthuri_v01_z1_c08, kasthuri_v01_z1_c09, kasthuri_v01_z1_c10, kasthuri_v01_z1_c11,
+      kasthuri_v01_z1_c12, kasthuri_v01_z1_c13, kasthuri_v01_z1_c14, hemibrain_v00_z1_c00, hemibrain_v00_z1_c01,
+      hemibrain_v00_z2_c00, hemibrain_v00_z2_c01, hemibrain_v00_z3_c00, hemibrain_v00_z3_c01, hemibrain_v01_z1_c00,
+      hemibrain_v01_z1_c01, hemibrain_v01_z2_c00, hemibrain_v01_z2_c01, hemibrain_v01_z3_c00, hemibrain_v01_z3_c01,
+      hemibrain_v02_z1_c00, hemibrain_v02_z1_c01, hemibrain_v02_z2_c00, hemibrain_v02_z2_c01, hemibrain_v02_z3_c00,
+      hemibrain_v02_z3_c01, hemibrain_v03_z1_c00, hemibrain_v03_z1_c01, hemibrain_v03_z2_c00, hemibrain_v03_z2_c01,
+      hemibrain_v03_z3_c00, hemibrain_v03_z3_c01, hemibrain_v04_z1_c00, hemibrain_v04_z1_c01, hemibrain_v04_z2_c00,
+      hemibrain_v04_z2_c01, hemibrain_v04_z3_c00, hemibrain_v04_z3_c01, hemibrain_v05_z1_c00, hemibrain_v05_z2_c00,
+      hemibrain_v05_z3_c00, cremi_v00_z1_c00, cremi_v00_z1_c01, cremi_v00_z1_c02, cremi_v00_z1_c03, cremi_v00_z1_c04,
+      cremi_v00_z1_c05, cremi_v00_z1_c06, cremi_v00_z1_c07, cremi_v01_z1_c00, cremi_v01_z1_c01, cremi_v01_z1_c02,
+      cremi_v01_z1_c03, cremi_v01_z1_c04, cremi_v01_z1_c05, cremi_v01_z1_c06, cremi_v01_z1_c07, cremi_v02_z1_c00,
+      cremi_v02_z1_c01, cremi_v02_z1_c02, cremi_v02_z1_c03, cremi_v02_z1_c04, cremi_v02_z1_c05, cremi_v02_z1_c06,
+      axonem_m_v00_z1_c00, axonem_m_v00_z1_c01, axonem_m_v00_z1_c02, axonem_m_v00_z1_c03, axonem_m_v01_z1_c00, axonem_m_v01_z1_c01,
+      axonem_m_v01_z1_c02, axonem_m_v01_z1_c03, axonem_m_v02_z1_c00, axonem_m_v02_z1_c01, axonem_m_v02_z1_c02, axonem_m_v02_z1_c03,
+      axonem_m_v03_z1_c00, axonem_m_v03_z1_c01, axonem_m_v03_z1_c02, axonem_m_v03_z1_c03, axonem_m_v04_z1_c00, axonem_m_v04_z1_c01,
+      axonem_m_v04_z1_c02, axonem_m_v04_z1_c03, axonem_m_v05_z1_c00, axonem_m_v05_z1_c01, axonem_m_v05_z1_c02, axonem_m_v05_z1_c03,
+      axonem_m_v06_z1_c00, axonem_m_v06_z1_c01, axonem_m_v06_z1_c02, axonem_m_v06_z1_c03, axonem_m_v07_z1_c00, axonem_m_v07_z1_c01,
+      axonem_m_v07_z1_c02, axonem_m_v07_z1_c03, axonem_m_v08_z1_c00, axonem_m_v08_z1_c01, axonem_m_v08_z1_c02, axonem_h_v00_z1_c00,
+      axonem_h_v00_z1_c01, axonem_h_v00_z1_c02, axonem_h_v00_z1_c03, axonem_h_v01_z1_c00, axonem_h_v01_z1_c01, axonem_h_v01_z1_c02,
+      axonem_h_v01_z1_c03, axonem_h_v02_z1_c00, axonem_h_v02_z1_c01, axonem_h_v02_z1_c02, axonem_h_v02_z1_c03, axonem_h_v03_z1_c00,
+      axonem_h_v03_z1_c01, axonem_h_v03_z1_c02, axonem_h_v03_z1_c03, axonem_h_v04_z1_c00, axonem_h_v04_z1_c01, axonem_h_v04_z1_c02,
+      axonem_h_v04_z1_c03, axonem_h_v05_z1_c00, axonem_h_v05_z1_c01, axonem_h_v05_z1_c02, axonem_h_v05_z1_c03, axonem_h_v06_z1_c00,
+      axonem_h_v06_z1_c01, axonem_h_v06_z1_c02, axonem_h_v06_z1_c03, axonem_h_v07_z1_c00, axonem_h_v07_z1_c01, axonem_h_v07_z1_c02,
+      axonem_h_v07_z1_c03, axonem_h_v08_z1_c00, axonem_h_v08_z1_c01, axonem_h_v08_z1_c02, mira_adwt_v00_z1_c00,
+      mira_adwt_v00_z1_c01, mira_adwt_v00_z1_c02, mira_adwt_v00_z1_c03, mira_adwt_v00_z1_c04, mira_adwt_v00_z1_c05,
+      mira_adwt_v00_z1_c06, mira_adwt_v00_z1_c07, mira_adwt_v00_z1_c08, mira_adwt_v01_z1_c00, mira_adwt_v01_z1_c01,
+      mira_adwt_v01_z1_c02, mira_adwt_v01_z1_c03, mira_adwt_v01_z1_c04, mira_adwt_v01_z1_c05, mira_adwt_v01_z1_c06,
+      mira_adwt_v01_z1_c07, mira_adwt_v01_z1_c08, mira_adwt_v02_z1_c00, mira_adwt_v02_z1_c01, mira_adwt_v02_z1_c02,
+      mira_adwt_v02_z1_c03, mira_adwt_v02_z1_c04, mira_adwt_v02_z1_c05, mira_adwt_v02_z1_c06, mira_adwt_v02_z1_c07,
+      fib25_v00_z1_c00, fib25_v00_z1_c01, fib25_v00_z1_c02, fib25_v00_z1_c03, fib25_v00_z1_c04, fib25_v00_z1_c05,
+      fib25_v00_z2_c00, fib25_v00_z2_c01, fib25_v00_z2_c02, fib25_v00_z2_c03, fib25_v00_z2_c04, fib25_v00_z2_c05,
+      fib25_v00_z3_c00, fib25_v00_z3_c01, fib25_v00_z3_c02, fib25_v00_z3_c03, fib25_v00_z3_c04, fib25_v00_z3_c05,
+      fib25_v01_z1_c00, fib25_v01_z1_c01, fib25_v01_z1_c02, fib25_v01_z1_c03, fib25_v01_z1_c04, fib25_v01_z2_c00,
+      fib25_v01_z2_c01, fib25_v01_z2_c02, fib25_v01_z2_c03, fib25_v01_z2_c04, fib25_v01_z3_c00, fib25_v01_z3_c01,
+      fib25_v01_z3_c02, fib25_v01_z3_c03, fib25_v01_z3_c04, mira_scn_v00_z1_c00, mira_scn_v00_z1_c01, mira_scn_v00_z1_c02,
+      mira_scn_v00_z1_c03, mira_scn_v00_z1_c04, mira_scn_v00_z1_c05, mira_scn_v01_z1_c00, mira_scn_v01_z1_c01, mira_scn_v01_z1_c02,
+      mira_scn_v01_z1_c03, mira_scn_v01_z1_c04, mira_scn_v01_z1_c05, mira_scn_v02_z1_c00, mira_scn_v02_z1_c01, mira_scn_v02_z1_c02,
+      mira_scn_v02_z1_c03, mira_scn_v02_z1_c04, mira_scn_v02_z1_c05, mira_scn_v03_z1_c00, mira_scn_v03_z1_c01, mira_scn_v03_z1_c02,
+      mira_scn_v03_z1_c03, mira_scn_v03_z1_c04, mira_scn_v03_z1_c05, mira_scn_v04_z1_c00, mira_scn_v04_z1_c01, mira_scn_v04_z1_c02,
+      mira_scn_v04_z1_c03, mira_scn_v04_z1_c04, mira_fish_v00_z1_c00, mira_fish_v00_z1_c01, mira_fish_v00_z1_c02,
+      mira_fish_v00_z1_c03, mira_fish_v00_z1_c04, mira_fish_v00_z1_c05, mira_fish_v00_z1_c06, mira_fish_v00_z1_c07,
+      mira_fish_v01_z1_c00, mira_fish_v01_z1_c01, mira_fish_v01_z1_c02, mira_fish_v01_z1_c03, mira_fish_v01_z1_c04,
+      mira_fish_v01_z1_c05, mira_fish_v01_z1_c06, mira_fish_v01_z1_c07, mira_fish_v02_z1_c00, mira_fish_v02_z1_c01,
+      mira_fish_v02_z1_c02, mira_fish_v02_z1_c03, mira_fish_v02_z1_c04, mira_fish_v02_z1_c05, mira_fish_v02_z1_c06,
+      mira_fish_v02_z1_c07, mira_fish_v03_z1_c00, mira_fish_v03_z1_c01, mira_fish_v03_z1_c02, mira_fish_v03_z1_c03,
+      mira_fish_v03_z1_c04, mira_fish_v03_z1_c05, mira_fish_v03_z1_c06]
+  tune:
+    role: tune
+    volumes: [j0126_v32_z1_c00, kasthuri_v01_z1_c15, hemibrain_v05_z1_c01, cremi_v02_z1_c07, axonem_m_v08_z1_c03,
+      axonem_h_v08_z1_c03, mira_adwt_v02_z1_c08, fib25_v01_z1_c05, mira_scn_v04_z1_c05, mira_fish_v03_z1_c07]
+  valid:
+    role: test
+    volumes: [FAFB-1, FAFB-2, FIB25-1, FIB25-2, Kstr, Harris, Ionsem, MicronsB]
 eval:
-  metrics: [arand]
+  metrics: [are_vi]
   regions:
-    full: {zyx_slice: null, source: 'FILL:'}
+    full: {zyx_slice: null, source: label.tif}
   default_region: full
-  ignore_label: 'FILL:'
+  ignore_label: 0

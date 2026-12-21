@@ -5,6 +5,7 @@ from pathlib import Path
 import h5py
 import numpy as np
 import pytest
+import yaml
 
 from pytc_bench.hashing import array_sha256, file_sha256
 from pytc_bench.layout import field_path
@@ -65,13 +66,18 @@ def test_json_receipt(cli, prepared):
     assert result == json.loads(path.read_text())
 
 
-def test_heldout_draft_and_usage(cli, tmp_path, cache):
+def test_heldout_draft_and_usage(cli, tmp_path, cache, tiny, monkeypatch):
     pred = tmp_path / "pred.h5"
     with h5py.File(pred, "w") as f:
         f.create_dataset("main", shape=SHAPE, dtype=np.uint32)
     error = cli("eval", "snemi", "--split", "test", "--pred", pred, "--json", code=3)
     assert json.loads(error)["error"]["type"] == "PolicyError"
     assert not (cache / "receipts").exists()
+    draft = tmp_path / "emneuron"
+    draft.mkdir()
+    raw = dict(tiny.to_dict(), id="emneuron", status="draft")
+    (draft / "card.yaml").write_text(yaml.safe_dump(raw))
+    monkeypatch.setenv("PYTC_BENCH_CARDS", str(tmp_path))
     assert json.loads(cli("--json", "fetch", "emneuron", code=3))["error"]["type"] == "PolicyError"
     error = cli("eval", "snemi", "--split", "train", "--json", code=2)
     assert json.loads(error)["error"]["type"] == "UsageError"

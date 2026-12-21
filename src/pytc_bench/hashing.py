@@ -3,9 +3,13 @@ versions, so file hashes are recorded in the local manifest only.
 """
 
 from hashlib import sha256
+from math import prod
 from pathlib import Path
 
+import h5py
 import numpy as np
+
+SLAB_BYTES = 256 * 1024**2
 
 
 def file_sha256(path: Path) -> str:
@@ -16,17 +20,30 @@ def file_sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _update_array(digest, array):
+def _update_array(digest, array, visit=None):
     digest.update(array.dtype.str.encode("ascii"))
     digest.update(str(array.shape).encode("ascii"))
-    if array.size:
+    if not array.size:
+        return
+    if isinstance(array, np.ndarray) and visit is None:
         digest.update(memoryview(np.ascontiguousarray(array)).cast("B"))
+        return
+    if not array.ndim:
+        digest.update(array[()].tobytes())
+        return
+    depth = max(1, SLAB_BYTES // (prod(array.shape[1:]) * array.dtype.itemsize))
+    for start in range(0, array.shape[0], depth):
+        slab = np.ascontiguousarray(array[start : start + depth])
+        if visit is not None:
+            visit(start, slab)
+        digest.update(memoryview(slab).cast("B"))
+        del slab
 
 
-def array_sha256(array: np.ndarray) -> str:
-    """Hash dtype.str, ASCII tuple shape, then the raw C-order bytes."""
+def array_sha256(array: np.ndarray | h5py.Dataset, *, visit=None) -> str:
+    """Hash dtype.str, ASCII tuple shape and C-order bytes, optionally visiting each slab."""
     digest = sha256()
-    _update_array(digest, array)
+    _update_array(digest, array, visit)
     return digest.hexdigest()
 
 

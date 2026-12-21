@@ -3,7 +3,9 @@
 import argparse
 import json
 import sys
-from dataclasses import asdict
+from pathlib import Path
+from pickle import UnpicklingError
+from xml.etree.ElementTree import ParseError
 from zipfile import BadZipFile
 
 import yaml
@@ -12,6 +14,7 @@ from .card import discover_cards, get_card
 from .errors import PolicyError
 from .fetch import fetch_dataset, measure_dataset
 from .layout import dataset_paths, field_location
+from .objects import load_manifest, pin_objects
 from .submission import pack_submission
 from .verify import require_verified, verify_dataset
 
@@ -34,17 +37,28 @@ def _parser() -> Parser:
 
     def command(name, help_text):
         cmd = sub.add_parser(name, parents=[common], help=help_text, allow_abbrev=False)
-        if name not in ("list", "check"):
+        if name not in ("list", "check", "pin-objects"):
             cmd.add_argument("id", help="dataset id")
         return cmd
 
     command("list", "list dataset cards")
     command("check", "validate all cards")
+    pin = command("pin-objects", "pin an anonymous S3 prefix and print its source block")
+    pin.add_argument("--name", required=True)
+    pin.add_argument("--url", required=True)
+    pin.add_argument("--out", required=True, type=Path)
+    pin.add_argument("--local", type=Path, help="mirror of the prefix to check against S3 ETags")
     command("info", "show one card")
     fetch = command("fetch", "cache sources and prepare canonical volumes")
     measure = command("measure", "print the volumes block from verified sources")
     for cmd in (fetch, measure):
-        cmd.add_argument("--source-file", action="append", default=[], metavar="NAME=PATH")
+        cmd.add_argument(
+            "--source-file",
+            action="append",
+            default=[],
+            metavar="NAME=PATH",
+            help="verified source file or object prefix directory",
+        )
     fetch.add_argument("--force", action="store_true", help="prepare again even if verified")
     command("verify", "verify the cached dataset").add_argument(
         "--shallow", action="store_true", help="skip reading array contents"
@@ -61,7 +75,7 @@ def _parser() -> Parser:
     score.add_argument("--region")
     score.add_argument("--final", action="store_true", help="log a public test evaluation")
     prediction = score.add_mutually_exclusive_group(required=True)
-    prediction.add_argument("--pred", help="prediction HDF5")
+    prediction.add_argument("--pred", help="prediction HDF5 or directory of <volume>.h5 files")
     prediction.add_argument("--pred-lut", help="node-to-segment LUT HDF5")
     pack = command("pack-submission", "write a full-volume submission")
     pack.add_argument("--pred", required=True, help="prediction HDF5")
@@ -72,9 +86,15 @@ def _parser() -> Parser:
 
 
 def _run(args):
+    if args.command == "pin-objects":
+        return pin_objects(args.url, args.out, args.local, name=args.name)
     if args.command in ("list", "check"):
         cards = discover_cards()
         if args.command == "check":
+            for card in cards.values():
+                for source in card.sources:
+                    if source.objects not in (None, "FILL:"):
+                        load_manifest(card, source)
             return {"ok": True, "cards": list(cards)}
         return [
             {"id": c.id, "version": c.version, "status": c.status, "title": c.title}
@@ -83,7 +103,7 @@ def _run(args):
 
     card = get_card(args.id)
     if args.command == "info":
-        return asdict(card)
+        return card.to_dict()
     if args.command in ("fetch", "measure"):
         overrides = {}
         for value in args.source_file:
@@ -138,7 +158,7 @@ def main(argv=None) -> int:
                 print("{id}@{version}\t{status}\t{title}".format(**row))
         elif args.command == "eval":
             print(result["receipt_path"])
-        elif args.command == "measure":
+        elif args.command in ("measure", "pin-objects"):
             print(yaml.safe_dump(result, sort_keys=False, default_flow_style=None), end="")
         elif args.command == "paths":
             for entry in result:
@@ -158,6 +178,8 @@ def main(argv=None) -> int:
         RuntimeError,
         ArithmeticError,
         BadZipFile,
+        UnpicklingError,
+        ParseError,
     ) as exc:
         print(f"pytc-bench: {exc}", file=sys.stderr)
         if "--json" in argv:

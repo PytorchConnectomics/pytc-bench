@@ -62,7 +62,7 @@ def dataset_paths(card: Card, split: str | None = None) -> list[dict]:
                     "split": name,
                     "role": selected.role,
                     "offset_zyx": volume.offset_zyx or [0, 0, 0],
-                    "voxel_size_nm": volume.voxel_size_nm or card.voxel_size_nm,
+                    "voxel_size_nm": card.resolution(key),
                     "fields": fields,
                 }
             )

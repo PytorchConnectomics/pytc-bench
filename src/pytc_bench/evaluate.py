@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import subprocess
 from datetime import datetime, timezone
+from hashlib import sha256
 from pathlib import Path
 from typing import TypedDict
 
@@ -18,13 +19,15 @@ from .hashing import array_sha256, file_sha256
 from .layout import data_root, field_path
 from .metrics.nerl import extract_nerl_score_outputs, import_em_erl, skeleton_voi
 from .metrics.rand import adapted_rand
+from .metrics.segneuron import are_vi
 from .skeleton import read_skeletons, skeleton_graph
-from .submission import read_prediction
+from .submission import open_prediction, read_prediction
 from .verify import require_verified, verify_dataset
 
 
 class _ExtraFields(TypedDict, total=False):
     gt_skeleton_sha256: dict[str, str]
+    pred_volumes: dict[str, dict[str, str]]
     merge_thresholds: list[int]
     length_unit: str
     test_ledger_index: int
@@ -66,28 +69,28 @@ def _git_info() -> dict | None:
         return None
 
 
-def _local_volume(card, split, *, allow_test):
+def _local_volumes(card, split, *, allow_test):
     card.require_ready()
     selected = card.splits[split]
     if selected.role == "heldout":
         raise PolicyError(f"{card.id}/{split} is held out. Use pack-submission.")
     if selected.role == "test" and not allow_test:
         raise PolicyError(f"{card.id}/{split} is a public test split. Pass --final to log a score.")
-    if len(selected.volumes) != 1:
-        raise ValueError(f"{card.id}/{split}: expected a single evaluation volume")
-    return selected.volumes[0]
+    return selected.volumes
 
 
 def _graph(card, volume):
-    spec = card.volumes[volume]
     skeletons = read_skeletons(field_path(card, volume, "skeleton"))
     unit = card.eval.nerl.length_unit if card.eval.nerl else "voxel"
-    return skeleton_graph(skeletons, unit, spec.voxel_size_nm or card.voxel_size_nm)
+    return skeleton_graph(skeletons, unit, card.resolution(volume))
 
 
 def export_nodes(card: Card, split: str, out: str | Path) -> dict:
     # Public coordinates and skeleton membership may be exported before scoring.
-    volume = _local_volume(card, split, allow_test=True)
+    volumes = _local_volumes(card, split, allow_test=True)
+    if len(volumes) != 1:
+        raise ValueError("Node export requires a single volume")
+    volume = volumes[0]
     spec = card.volumes[volume]
     if "skeleton" not in spec.fields:
         raise ValueError(f"{volume} has no skeleton")
@@ -101,21 +104,25 @@ def export_nodes(card: Card, split: str, out: str | Path) -> dict:
         dest.attrs["dataset"] = card.id
         dest.attrs["split"] = split
         dest.attrs["order"] = "pytc-bench.skeleton_graph/1"
-        dest.attrs["voxel_size_nm"] = json.dumps(spec.voxel_size_nm or card.voxel_size_nm)
+        dest.attrs["voxel_size_nm"] = json.dumps(card.resolution(volume))
     return {"path": str(path), "num_nodes": len(nodes)}
 
 
-def _arand(card, volume, pred_path, pred_key, crop):
+def _labels(card, volume, pred_path, pred_key, crop):
     with h5py.File(field_path(card, volume, "label"), "r") as gt_file:
         truth = gt_file["main"][()]
     pred = read_prediction(pred_path, pred_key, list(truth.shape))
     if pred.min() < 0:
         raise ValueError("Predictions must use nonnegative instance IDs")
+    if "are_vi" in card.eval.metrics:
+        return array_sha256(pred), are_vi(truth[crop.slices()], pred[crop.slices()])
     with np.errstate(invalid="raise", divide="raise"):
         stats = adapted_rand(pred[crop.slices()], truth[crop.slices()], all_stats=True)
     if not np.isfinite(stats).all():
         raise ValueError("Undefined adapted Rand score")
-    return pred, dict(zip(("adapted_rand_error", "precision", "recall"), map(float, stats)))
+    return array_sha256(pred), dict(
+        zip(("adapted_rand_error", "precision", "recall"), map(float, stats))
+    )
 
 
 def _read_lut(path, key, size):
@@ -139,6 +146,25 @@ def _read_lut(path, key, size):
     return load_node_segment_lut(path)
 
 
+def _sample_prediction(pred, local):
+    if np.any(local < 0) or np.any(local >= pred.shape):
+        raise ValueError("Skeleton node outside prediction bounds after subtracting offset_zyx")
+    order = np.argsort(local[:, 0])
+    z = local[order, 0]
+    lut = np.empty(len(local), dtype=pred.dtype)
+
+    def sample(start, slab):
+        if slab.min() < 0:
+            raise ValueError("Predictions must use nonnegative instance IDs")
+        lo, hi = np.searchsorted(z, (start, start + len(slab)))
+        rows = order[lo:hi]
+        zs, ys, xs = local[rows].T
+        lut[rows] = slab[zs - start, ys, xs]
+
+    digest = array_sha256(pred, visit=sample)
+    return lut, digest
+
+
 def _nerl(card, volume, path, key, is_lut):
     spec = card.volumes[volume]
     image = spec.fields.get("image")
@@ -146,15 +172,14 @@ def _nerl(card, volume, path, key, is_lut):
         raise ValueError("remote image: use pytc-bench nodes + --pred-lut")
     graph, nodes, _ = _graph(card, volume)
     if is_lut:
-        pred = lut = _read_lut(path, key, len(nodes))
+        lut = _read_lut(path, key, len(nodes))
+        if lut.min() < 0:
+            raise ValueError("Predictions must use nonnegative instance IDs")
+        digest = array_sha256(lut)
     else:
-        pred = read_prediction(path, key, image.shape)
         local = nodes - np.asarray(spec.offset_zyx or [0, 0, 0])
-        if np.any(local < 0) or np.any(local >= pred.shape):
-            raise ValueError("Skeleton node outside prediction bounds after subtracting offset_zyx")
-        lut = pred[tuple(local.T)]
-    if pred.min() < 0:
-        raise ValueError("Predictions must use nonnegative instance IDs")
+        with open_prediction(path, key, image.shape) as pred:
+            lut, digest = _sample_prediction(pred, local)
     lut = lut.astype(np.uint64, copy=False)
     gt = np.asarray(graph.node_skeleton_index, dtype=np.uint64) + 1
     split, merge, total = skeleton_voi(lut, gt)
@@ -176,7 +201,43 @@ def _nerl(card, volume, path, key, is_lut):
         metrics[f"pred_erl_t{threshold}"] = pred_erl
         metrics[f"gt_erl_t{threshold}"] = gt_erl
         metrics["num_skeletons"] = count
-    return pred, metrics
+    return digest, metrics
+
+
+def _score_volume(card, volume, path, key, is_lut, crop):
+    fields = card.volumes[volume].fields
+    if "nerl" in card.eval.metrics and "skeleton" in fields:
+        if crop.zyx_slice is not None:
+            raise ValueError("NERL requires the full skeleton region")
+        digest, metrics = _nerl(card, volume, path, key, is_lut)
+        return "skeleton", digest, metrics
+    if (
+        "label" in fields
+        and card.eval.ignore_label == 0
+        and {"arand", "are_vi"}.intersection(card.eval.metrics)
+    ):
+        if is_lut:
+            raise ValueError("Label metrics require --pred")
+        digest, metrics = _labels(card, volume, path, key, crop)
+        return "label", digest, metrics
+    raise ValueError(f"No applicable metric for {card.id}/{volume}")
+
+
+def _prediction_hash(predictions, key):
+    hashes = {volume: item[key] for volume, item in predictions.items()}
+    if len(hashes) == 1:
+        return next(iter(hashes.values()))
+    return sha256(json.dumps(hashes, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def _split_metrics(scores):
+    if len(scores) == 1:
+        return next(iter(scores.values()))
+    result = {f"{vol}/{key}": value for vol, row in scores.items() for key, value in row.items()}
+    common = set.intersection(*(set(row) for row in scores.values()))
+    for key in sorted(common):
+        result[f"mean/{key}"] = sum(row[key] for row in scores.values()) / len(scores)
+    return result
 
 
 def evaluate(
@@ -191,32 +252,48 @@ def evaluate(
     save: bool = False,
     out: str | Path | None = None,
 ) -> Receipt:
-    """Score a verified volume. Public test scores always persist a receipt and ledger entry."""
-    volume = _local_volume(card, split, allow_test=final)
+    """Score a verified split and log public test scores once per evaluation."""
+    volumes = _local_volumes(card, split, allow_test=final)
     role = card.splits[split].role
     if (pred_path is None) == (pred_lut is None):
         raise ValueError("Supply exactly one of --pred or --pred-lut")
     is_lut = pred_lut is not None
-    path = pred_lut if is_lut else pred_path
-    fields = card.volumes[volume].fields
+    path = Path(pred_lut if is_lut else pred_path)
     region = region if region is not None else card.eval.default_region
     crop = card.eval.regions[region]
-    report = verify_dataset(card, volumes=[volume])
-    require_verified(report)
-
-    use_nerl = "nerl" in card.eval.metrics and "skeleton" in fields
-    if use_nerl:
+    multi = len(volumes) > 1
+    if multi:
+        if is_lut or not path.is_dir():
+            raise ValueError("Multi-volume evaluation requires --pred DIR")
         if crop.zyx_slice is not None:
-            raise ValueError("NERL requires the full skeleton region")
-        pred, metrics = _nerl(card, volume, path, pred_key, is_lut)
-        record = report["files"][f"{volume}/skeleton.h5"]
-    elif "arand" in card.eval.metrics and "label" in fields and card.eval.ignore_label == 0:
-        if is_lut:
-            raise ValueError("ARAND requires --pred")
-        pred, metrics = _arand(card, volume, path, pred_key, crop)
-        record = report["files"][f"{volume}/label.h5"]
-    else:
-        raise ValueError(f"No applicable metric for {card.id}/{split}")
+            raise ValueError("Multi-volume evaluation requires a full region")
+        if "mean" in volumes:
+            raise ValueError("The volume name 'mean' is reserved for split averages")
+        expected = {f"{v}.h5" for v in volumes}
+        actual = {p.name for p in path.glob("*.h5") if p.is_file()}
+        if expected != actual:
+            raise ValueError(
+                f"Prediction files: missing {sorted(expected - actual)}, extra {sorted(actual - expected)}"
+            )
+
+    report = verify_dataset(card, volumes=volumes)
+    require_verified(report)
+    predictions, scores = {}, {}
+    gt_files, gt_arrays, gt_skeletons = {}, {}, {}
+    for volume in volumes:
+        file = path / f"{volume}.h5" if multi else path
+        field, digest, scores[volume] = _score_volume(card, volume, file, pred_key, is_lut, crop)
+        predictions[volume] = {
+            "path": str(file),
+            "file_sha256": file_sha256(file),
+            "array_sha256": digest,
+        }
+        record = report["files"][f"{volume}/{field}.h5"]
+        gt_files[volume] = record["file_sha256"]
+        if field == "skeleton":
+            gt_skeletons[volume] = record["skeleton_sha256"]
+        else:
+            gt_arrays[volume] = record["array_sha256"]
 
     receipt = Receipt(
         schema="pytc-bench.receipt/2",
@@ -225,20 +302,22 @@ def evaluate(
         split_role=role,
         region=region,
         zyx_slice=crop.zyx_slice,
-        gt_file_sha256={volume: record["file_sha256"]},
-        gt_array_sha256={} if use_nerl else {volume: record["array_sha256"]},
+        gt_file_sha256=gt_files,
+        gt_array_sha256=gt_arrays,
         pred_path=str(path),
         pred_kind="lut" if is_lut else "volume",
         pred_key=pred_key,
-        pred_file_sha256=file_sha256(path),
-        pred_array_sha256=array_sha256(pred),
-        metrics=metrics,
+        pred_file_sha256=_prediction_hash(predictions, "file_sha256"),
+        pred_array_sha256=_prediction_hash(predictions, "array_sha256"),
+        metrics=_split_metrics(scores),
         pytc_bench_version=__version__,
         pytc_bench_git=_git_info(),
         utc=datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z"),
     )
-    if use_nerl:
-        receipt["gt_skeleton_sha256"] = {volume: record["skeleton_sha256"]}
+    if multi:
+        receipt["pred_volumes"] = predictions
+    if gt_skeletons:
+        receipt["gt_skeleton_sha256"] = gt_skeletons
         receipt["merge_thresholds"] = card.eval.nerl.merge_thresholds
         receipt["length_unit"] = card.eval.nerl.length_unit
     if role == "test" or save or out is not None:

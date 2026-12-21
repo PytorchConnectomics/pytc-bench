@@ -1,30 +1,136 @@
-# torch-em torch_em/data/datasets/electron_microscopy/nisb.py (ZYX, seeds, DOI, S3)
-# PyTC tutorials/neuron_nisb/{README.md,dataset.yaml} (base, tuning, NERL)
-# S3 endpoint https://s3.nexus.mpcdf.mpg.de:443, bucket nisb, prefix base/
+# NISB project license https://structuralneurobiologylab.github.io/nisb/
+# PyTC tutorials/neuron_nisb (base seeds and tuning), run D inventory 2026-12-20.
 id: nisb_base
 version: 1
-status: draft
+status: ready
 title: NISB base
-license: 'FILL:'
+license: CC-BY-SA-4.0
 citation: https://doi.org/10.17617/1.r2mm-1h33
 voxel_size_nm: {z: 20, y: 9, x: 9}
 sources:
-  - {name: 'FILL:', url: 'FILL:', sha256: 'FILL:', size: 'FILL:'}
-prepare: null
+- {name: base-train-seed0, url: 'https://s3.nexus.mpcdf.mpg.de/nisb/base/train/seed0/', sha256: 8a66c22fc59cfa2c6f8e2669fad3978c7bd46f2f7db8a57b82e3ce2ff043ed6f,
+  size: 15338435731, objects: objects/base-train-seed0.json.gz}
+- {name: base-train-seed1, url: 'https://s3.nexus.mpcdf.mpg.de/nisb/base/train/seed1/', sha256: a2f7e681d4e61c0c4a7e48cdd99f0d0ca81d0e21711d206b2ac7d9f548990cc0,
+  size: 15428142280, objects: objects/base-train-seed1.json.gz}
+- {name: base-train-seed2, url: 'https://s3.nexus.mpcdf.mpg.de/nisb/base/train/seed2/', sha256: 7ad6649a538b76f85a74688268874b5df1e5eee4205233f160761f309c2159d4,
+  size: 15300580836, objects: objects/base-train-seed2.json.gz}
+- {name: base-train-seed3, url: 'https://s3.nexus.mpcdf.mpg.de/nisb/base/train/seed3/', sha256: b3d284f3b1edc9fdf6eaf846b24875845f1b792b10f146e15f3dab0f590599cb,
+  size: 15339974012, objects: objects/base-train-seed3.json.gz}
+- {name: base-train-seed4, url: 'https://s3.nexus.mpcdf.mpg.de/nisb/base/train/seed4/', sha256: 5a6f7ef4cf48f3e87587d50dd2c404ddbe9586d67f441af1044dacc46d9dbff9,
+  size: 15333444224, objects: objects/base-train-seed4.json.gz}
+- {name: base-val-seed100, url: 'https://s3.nexus.mpcdf.mpg.de/nisb/base/val/seed100/', sha256: 7bca21befbebc3b8e412c923e6c342be2e75087f21a04c2af9f84bce2ebb18bd,
+  size: 15305737108, objects: objects/base-val-seed100.json.gz}
+- {name: base-test-seed101, url: 'https://s3.nexus.mpcdf.mpg.de/nisb/base/test/seed101/', sha256: c7da8419fa13df81152e5ad826119c5d3d29a9cddfafa0db906ce18bc20d967a,
+  size: 15342698937, objects: objects/base-test-seed101.json.gz}
+prepare: pytc_bench.datasets.nisb_base.prepare.prepare
 volumes:
+  seed0:
+    fields:
+      image:
+        file: image.h5
+        shape: [1350, 3000, 3000]
+        dtype: uint8
+        array_sha256: e9fa4466b42bed207c545294acb41f014650a7b368da393582d16e05e1f5d46d
+      label:
+        file: label.h5
+        shape: [1350, 3000, 3000]
+        dtype: uint16
+        array_sha256: c070159b168d540367e4d447a21ab936683f362ab92f5c46d79b01b277cafdf9
+      skeleton: {file: skeleton.h5, count: 410, nodes: 798402, skeleton_sha256: 45c24c179e8381166bb473ca4ea1f73f42ce8bc9c8d4f3927dcd7875538ec510}
+  seed1:
+    fields:
+      image:
+        file: image.h5
+        shape: [1350, 3000, 3000]
+        dtype: uint8
+        array_sha256: 3f86fa7d94ba6ed633216d98dd229990fc6314e6e4dd9c7cbc2e276f75c89e80
+      label:
+        file: label.h5
+        shape: [1350, 3000, 3000]
+        dtype: uint16
+        array_sha256: 0dccc61b8c5809f0b8749925976f33cd60d0f3fb08f27f88aef358d8a21f8691
+      skeleton: {file: skeleton.h5, count: 410, nodes: 800748, skeleton_sha256: 281bc8c70372d4c3db25deb51cce69f7ea71a641c1bc5f0183aebdd9b96c035f}
   seed100:
     fields:
-      image: &image {file: image.h5, shape: 'FILL:', dtype: 'FILL:', array_sha256: 'FILL:'}
-      skeleton: &skeleton {file: skeleton.h5, count: 'FILL:', nodes: 'FILL:', skeleton_sha256: 'FILL:'}
+      image:
+        file: image.h5
+        shape: [1350, 3000, 3000]
+        dtype: uint8
+        array_sha256: 81791b6ac0f916320b17380b89cb5ff53f3e4605df57968e750bfdbcb1f1f26f
+      label:
+        file: label.h5
+        shape: [1350, 3000, 3000]
+        dtype: uint16
+        array_sha256: b743bf9a1786fe1760dcde126b10d0792630996c68ad22453de65d08eec0a474
+      skeleton: {file: skeleton.h5, count: 412, nodes: 784783, skeleton_sha256: 2df25fe21bed2c3fd388b4e96c8282ece6857aadc1b773dfb75fb655a4f26bc4}
   seed101:
-    fields: {image: *image, skeleton: *skeleton}
+    fields:
+      image:
+        file: image.h5
+        shape: [1350, 3000, 3000]
+        dtype: uint8
+        array_sha256: 088722b3a30874fafc076d15bf39bd7dafbb17588ee2252459a31888f996e281
+      label:
+        file: label.h5
+        shape: [1350, 3000, 3000]
+        dtype: uint16
+        array_sha256: e7c323a77a0fb583352e708089379ee25f45cc5c73695df52264897b66e2eb8f
+      skeleton: {file: skeleton.h5, count: 416, nodes: 791035, skeleton_sha256: a9c787d6c3bf7eeb3294f1eab36ed07be0e5f48c8ea388969e00f1163527a316}
+  seed2:
+    fields:
+      image:
+        file: image.h5
+        shape: [1350, 3000, 3000]
+        dtype: uint8
+        array_sha256: b2b7e7a5bd5afe5a762d3ba673d4f64c95d36da3dac036461fd812304521f0ca
+      label:
+        file: label.h5
+        shape: [1350, 3000, 3000]
+        dtype: uint16
+        array_sha256: 5ebd9f60604f64d848aae5e14577690e7b2658abbbf54a5143e613b24e4dc0a6
+      skeleton: {file: skeleton.h5, count: 408, nodes: 785149, skeleton_sha256: ab4f54536021b41c2e90be32b8bd72671eec65296117bed302920946e1be1722}
+  seed3:
+    fields:
+      image:
+        file: image.h5
+        shape: [1350, 3000, 3000]
+        dtype: uint8
+        array_sha256: 5f68cf0478c981309aa6e2a7704ef26fbd87158784d63901593c1e96fd157202
+      label:
+        file: label.h5
+        shape: [1350, 3000, 3000]
+        dtype: uint16
+        array_sha256: a325ddc5499993a21f0a0c2d77e5f4a537618c28818e73b8c113545709f21fb3
+      skeleton: {file: skeleton.h5, count: 417, nodes: 783731, skeleton_sha256: 1ad75f61ad436cf9df520e77cc0b47d580f1957b2d52cd95e395148a4ee68f82}
+  seed4:
+    fields:
+      image:
+        file: image.h5
+        shape: [1350, 3000, 3000]
+        dtype: uint8
+        array_sha256: 37f01ae75709e046818d4660830cf25171ac1d96d2078b84142fac74c1b9e8f0
+      label:
+        file: label.h5
+        shape: [1350, 3000, 3000]
+        dtype: uint16
+        array_sha256: 9b710df38b3ae38da4a27d72d0f192904dd7b82c3a3fdf9dadba9a2b778c4ca9
+      skeleton: {file: skeleton.h5, count: 413, nodes: 781443, skeleton_sha256: f8a418ebfa375fa83dd3e49b00b9b08e210b971e10311c3db92d1478008b21a5}
 splits:
-  val: {role: tune, volumes: [seed100]}
-  test: {role: test, volumes: [seed101]}
+  train:
+    role: train
+    volumes: [seed0, seed1, seed2, seed3, seed4]
+  val:
+    role: tune
+    volumes: [seed100]
+  test:
+    role: test
+    volumes: [seed101]
 eval:
   metrics: [nerl]
-  nerl: {length_unit: nm, merge_thresholds: ['FILL:']}
+  nerl:
+    length_unit: nm
+    merge_thresholds: [0]
   regions:
-    full: {zyx_slice: null, source: 'FILL:'}
+    full: {zyx_slice: null, source: skeleton nodes}
   default_region: full
-  ignore_label: 'FILL:'
+  ignore_label: 0

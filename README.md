@@ -9,14 +9,15 @@ Python 3.10 or newer.
 |---|---|---|---|
 | `snemi` | ready | train, test (heldout) | Adapted Rand error, precision, recall |
 | `zebrafinch` | ready | train (33 cubes), tune (valid12), test (test50) | NERL, ERL, skeleton VOI |
-| `nisb_base` | draft | val (tune), test | NERL |
-| `emneuron` | draft | valid (test) | Adapted Rand error |
+| `nisb_base` | ready | train (5 seeds), val (tune), test | NERL at threshold 0, ERL, skeleton VOI |
+| `emneuron` | ready | train (308 chunks), tune (10), valid (8 test volumes) | SegNeuron ARE and VI |
 
 Install from a checkout with `pip install .`. SNEMI preparation needs
 `pip install '.[prepare]'`. Exporting nodes and scoring skeletons need
 `pip install '.[erl]'` for NetworkX and the pinned em_erl revision. Zebrafinch
-preparation uses the core package. Draft cards support inspection and measurement
-once their preparation function and source pins are available.
+preparation uses the core package. NISB preparation needs `pip install '.[nisb]'`
+(numcodecs and NetworkX). EMNeuron extraction needs a RAR tool on PATH (`7zz`,
+`7z`, `unrar` or `bsdtar`) or `PYTC_BENCH_UNRAR`.
 
 ## Training recipes
 
@@ -57,6 +58,85 @@ score it. Check the role even when the split name is `test`.
 Each CLI score saves a `pytc-bench.receipt/2` JSON file in the data root's
 `receipts/` directory or at `--out PATH`. It includes the split role, prediction
 kind, hashes, region, scores, package version, Git state when available and UTC.
+
+For a split with multiple volumes, pass a directory containing exactly one
+`<volume>.h5` per volume. Use the same dataset key in every file (`main` or
+`--pred-key KEY`). Only full regions are supported and LUTs require a single
+volume. Each score appears as `<volume>/<metric>` and each shared metric also
+has an unweighted `mean/<metric>`. One receipt and one test ledger entry
+cover the split. The receipt lists paths and hashes under `pred_volumes`.
+The two combined prediction hashes cover compact, sorted JSON maps from
+volume names to file or array SHA-256 values, respectively.
+
+## NISB base
+
+Install `pip install '.[nisb,erl]'`. The [NISB](https://doi.org/10.17617/1.r2mm-1h33)
+base seeds come from the anonymous MPCDF S3 bucket. Allow about 107 GB for
+source objects **plus** space for prepared HDF5 files and temporary preparation.
+Each seed has a card-pinned gzip manifest of relative object keys, byte counts,
+SHA-256 hashes and S3 ETags. Preparation rehashes every listed object, reads
+Blosc Zarr v2 image and segmentation chunks into ZYX slabs and converts
+available skeletons to HDF5 through a restricted pickle reader. Skeletons
+are required for val and test. NERL uses physical lengths in nm.
+
+Once measured and ready, use `pytc-bench fetch nisb_base` or seed all seven
+sources from a local mirror with the following Bash commands. Each directory
+must contain the contents of the corresponding prefix. A missing or mismatched
+object fails the override.
+
+```bash
+mirror=/data/shared/datasets/nisb/base
+sources=()
+for path in train/seed{0..4} val/seed100 test/seed101; do
+    sources+=(--source-file "base-${path/\//-}=$mirror/$path")
+done
+pytc-bench fetch nisb_base "${sources[@]}"
+pytc-bench paths nisb_base --split train --json
+pytc-bench eval nisb_base --split test --pred seed101.h5 --final --json
+```
+
+Maintainers can pin a prefix with one command per seed. Run it from the
+card directory. With `--local`, every file must match its S3 size and ETag.
+Omit that flag to stream the upstream objects directly.
+
+```bash
+pytc-bench pin-objects --name base-test-seed101 \
+    --url https://s3.nexus.mpcdf.mpg.de/nisb/base/test/seed101/ \
+    --local "$mirror/test/seed101" --out objects/base-test-seed101.json.gz
+```
+
+Install each printed source block under `sources` and keep its manifest in
+the card's `objects/` directory **before** running `pytc-bench measure nisb_base`.
+The source SHA-256 covers the compressed manifest bytes. Its size is the sum
+of all listed object sizes. Only listed chunks are visible to preparation.
+
+## EMNeuron
+
+Install `pip install '.[prepare]'` and a RAR5 extractor. Set
+`PYTC_BENCH_UNRAR` to its executable path or put `7zz`, `7z`, `7za`, `unrar`
+or `bsdtar` on PATH. The pinned [EMNeuron archives](https://huggingface.co/datasets/yanchaoz/EMNeuron/tree/62df92b933550cc2a5d3849fe8543191c356f2d4)
+provide the training TIFFs and the eight paper volumes. Training chunks follow
+[PyTC's preparation script](https://github.com/PytorchConnectomics/pytorch_connectomics/blob/1598f3a19f89f9ffd95bd5f063534959cb026a5d/scripts/prepare_emneuron.py).
+Use `paths` for each chunk's uint8 image, int32 label, ignored label value
+(`-1` for train and tune) and resolution. The Z spacing includes the stride.
+Each source contributes its last chunk at stride 1 to tune. Higher-stride
+copies of the holdout are omitted. The CREMI resolution is inferred from
+FAFB in [SegNeuron Table 1](https://papers.miccai.org/miccai-2024/paper/0518_paper.pdf).
+
+Once the card is ready, the following commands score the eight `valid` volumes
+(PyTC's `val` split) against the top-level distribution trees' `label.tif`.
+
+```sh
+pytc-bench fetch emneuron
+pytc-bench paths emneuron --split train --json
+pytc-bench paths emneuron --split valid --json
+pytc-bench eval emneuron --split valid --pred predictions/ --final --json
+```
+
+`are_vi` ignores nonpositive ground truth and reports scikit-image's adapted
+Rand error, precision and recall, VI in bits, and its split and merge terms.
+For comparison with the paper, use `vi_old`, the scikit-image 0.17.2 convention
+of multiplying VI by the foreground fraction `gt_fg_frac`.
 
 ## Zebrafinch j0126
 
@@ -126,7 +206,9 @@ Training scores use the evaluator's default `gc` crop
 `--json` works before or after a command. Exit codes are 0 for success,
 1 for data, scoring or I/O errors, 2 for usage and 3 for policy refusals.
 For local cards set `PYTC_BENCH_CARDS` to one or more directories separated by
-the OS path separator. Each contains `<id>/card.yaml`. Use trusted cards
+the OS path separator. Each contains `<id>/card.yaml`. A local card replaces
+the packaged card of the same ID. Repeated IDs across local roots are errors.
+Use trusted cards
 because fetch and measure import their preparation functions. The separate
 NetworkX adapter loads trusted pickles and caches converted graphs beside them.
 
@@ -137,7 +219,7 @@ needed. It prepares in a temporary directory and prints the measured
 into the card. Keep the data version independent of the card and receipt schemas.
 
 ```sh
-pip install -e '.[prepare,erl,test]'
+pip install -e '.[prepare,nisb,erl,test]' scikit-image
 python -m pytest -q -rs
 ```
 

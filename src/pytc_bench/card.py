@@ -5,7 +5,8 @@ from __future__ import annotations
 import math
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+from dataclasses import field as dataclass_field
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -22,6 +23,7 @@ class Source:
     sha256: str
     size: int | str
     hf: dict[str, str] | None = None
+    objects: str | None = None
 
 
 @dataclass(frozen=True)
@@ -115,13 +117,22 @@ class Card:
     title: str
     license: str
     citation: str
-    voxel_size_nm: dict[str, float | str]
+    voxel_size_nm: dict[str, float | str] | None
     sources: list[Source]
     prepare: str | None
     volumes: dict[str, Volume]
     splits: dict[str, Split]
     eval: Evaluation
     heldout: Heldout | None
+    card_dir: Path | None = dataclass_field(default=None, compare=False, repr=False)
+
+    def to_dict(self) -> dict:
+        raw = asdict(self)
+        del raw["card_dir"]
+        return raw
+
+    def resolution(self, volume: str) -> dict:
+        return self.volumes[volume].voxel_size_nm or self.voxel_size_nm
 
     def require_ready(self) -> None:
         if self.status != "ready":
@@ -169,11 +180,12 @@ def _no_placeholders(obj, path):
         _check("FILL:" not in obj, path, "FILL: is only valid on draft cards")
 
 
-def _voxel_size(obj, path):
+def validate_voxel_size(obj, path, *, placeholders=True):
     _keys(obj, path, ("z", "y", "x"))
     for axis, value in obj.items():
         _check(
-            value == "FILL:" or (type(value) in (float, int) and 0 < value < math.inf),
+            (placeholders and value == "FILL:")
+            or (type(value) in (float, int) and 0 < value < math.inf),
             f"{path}.{axis}",
             "expected a positive size in nm",
         )
@@ -198,7 +210,7 @@ def _digest(value, path):
 
 
 def _source(obj, path):
-    _keys(obj, path, ("name", "url", "sha256", "size"), ("hf",))
+    _keys(obj, path, ("name", "url", "sha256", "size"), ("hf", "objects"))
     if obj["name"] != "FILL:":
         _name(obj["name"], f"{path}.name")
     _digest(obj["sha256"], f"{path}.sha256")
@@ -221,6 +233,14 @@ def _source(obj, path):
             f"{path}.url",
             "resolve URLs must have a pinned revision",
         )
+    objects = obj.get("objects")
+    if objects is not None:
+        _check(obj.get("hf") is None, f"{path}.objects", "cannot combine objects and hf")
+        validate_prefix(url, f"{path}.url")
+        _text(objects, f"{path}.objects")
+        if objects != "FILL:":
+            for segment in objects.split("/"):
+                _name(segment, f"{path}.objects")
     if (parts.hostname or "").rstrip(".") == "huggingface.co":
         _check(obj.get("hf") is not None, f"{path}.hf", "required for Hugging Face")
     if obj.get("hf") is not None:
@@ -236,6 +256,19 @@ def _source(obj, path):
     return Source(**obj)
 
 
+def validate_prefix(url, path="url"):
+    parts = urlsplit(url)
+    _check(
+        parts.scheme == "https"
+        and parts.hostname
+        and url.endswith("/")
+        and "?" not in url
+        and "#" not in url,
+        path,
+        "expected an HTTPS prefix ending in /",
+    )
+
+
 def _remote(obj, path):
     _keys(obj, path, ("format", "url", "mip", "voxel_size_nm"))
     _check(obj["format"] == "precomputed", f"{path}.format", "expected precomputed")
@@ -244,14 +277,14 @@ def _remote(obj, path):
     _check(re.fullmatch(r"precomputed://\S+", url), f"{path}.url", "expected precomputed:// URL")
     mip = obj["mip"]
     _check(type(mip) is int and mip >= 0, f"{path}.mip", "expected nonnegative integer")
-    _voxel_size(obj["voxel_size_nm"], f"{path}.voxel_size_nm")
+    validate_voxel_size(obj["voxel_size_nm"], f"{path}.voxel_size_nm")
     return RemoteField(Remote(**obj))
 
 
 def validate_volume(obj, path):
     _keys(obj, path, ("fields",), ("voxel_size_nm", "offset_zyx"))
     if obj.get("voxel_size_nm") is not None:
-        _voxel_size(obj["voxel_size_nm"], f"{path}.voxel_size_nm")
+        validate_voxel_size(obj["voxel_size_nm"], f"{path}.voxel_size_nm")
     offset = obj.get("offset_zyx")
     if offset is not None:
         _check(
@@ -319,9 +352,11 @@ def _evaluation(obj):
     _keys(obj, "eval", ("metrics", "regions", "default_region", "ignore_label"), ("nerl",))
     metrics = obj["metrics"]
     _check(
-        isinstance(metrics, list) and metrics and all(m in ("arand", "nerl") for m in metrics),
+        isinstance(metrics, list)
+        and metrics
+        and all(m in ("arand", "nerl", "are_vi") for m in metrics),
         "eval.metrics",
-        "expected arand or nerl",
+        "expected arand, are_vi or nerl",
     )
     nerl = _nerl(obj.get("nerl")) if "nerl" in metrics or obj.get("nerl") is not None else None
     regions = {}
@@ -348,6 +383,8 @@ def _evaluation(obj):
     _check(isinstance(default, str) and default in regions, "eval.default_region", "unknown region")
     ignore = obj["ignore_label"]
     _check(type(ignore) is int or ignore == "FILL:", "eval.ignore_label", "expected an integer")
+    if "are_vi" in metrics:
+        _check(ignore == 0, "eval.ignore_label", "are_vi requires ignore_label 0")
     return Evaluation(metrics, regions, default, ignore, nerl)
 
 
@@ -365,7 +402,7 @@ def _heldout(obj):
     return Heldout(obj["evaluator"], Submission(**sub))
 
 
-def validate_card(raw: dict) -> Card:
+def validate_card(raw: dict, *, card_dir: Path | None = None) -> Card:
     _keys(
         raw,
         "card",
@@ -392,7 +429,8 @@ def validate_card(raw: dict) -> Card:
     _check(type(raw["version"]) is int and raw["version"] >= 1, "version", "expected integer >= 1")
     for key in ("title", "license", "citation"):
         _text(raw[key], key)
-    _voxel_size(raw["voxel_size_nm"], "voxel_size_nm")
+    if raw["voxel_size_nm"] is not None:
+        validate_voxel_size(raw["voxel_size_nm"], "voxel_size_nm")
     _check(isinstance(raw["sources"], list) and raw["sources"], "sources", "expected sources")
     sources = [_source(obj, f"sources.{i}") for i, obj in enumerate(raw["sources"])]
     _check(len({s.name for s in sources}) == len(sources), "sources", "duplicate name")
@@ -409,6 +447,13 @@ def validate_card(raw: dict) -> Card:
         name: validate_volume(obj, f"volumes.{name}")
         for name, obj in _named_items(raw["volumes"], "volumes")
     }
+    if raw["voxel_size_nm"] is None:
+        for name, volume in volumes.items():
+            _check(
+                volume.voxel_size_nm is not None,
+                f"volumes.{name}.voxel_size_nm",
+                "required without a card resolution",
+            )
     splits = {}
     for name, obj in _named_items(raw["splits"], "splits"):
         path = f"splits.{name}"
@@ -427,6 +472,7 @@ def validate_card(raw: dict) -> Card:
                 )
             if obj["role"] == "test":
                 _check(annotated, f"volumes.{ref}.fields", "test requires a label or skeleton")
+        _check(len(set(refs)) == len(refs), f"{path}.volumes", "duplicate volume")
         splits[name] = Split(**obj)
     evaluation = _evaluation(raw["eval"])
     heldout = _heldout(raw.get("heldout"))
@@ -444,6 +490,7 @@ def validate_card(raw: dict) -> Card:
             "splits": splits,
             "eval": evaluation,
             "heldout": heldout,
+            "card_dir": card_dir,
         }
     )
 
@@ -470,18 +517,29 @@ def _check_region_bounds(evaluation, volumes, heldout):
 
 
 def discover_cards() -> dict[str, Card]:
-    roots = [Path(__file__).parent / "datasets"]
-    roots.extend(Path(p) for p in os.getenv("PYTC_BENCH_CARDS", "").split(os.pathsep) if p)
+    packaged = Path(__file__).parent / "datasets"
+    paths = {p.parent.name: p for p in sorted(packaged.glob("*/card.yaml"))}
+    overrides = {}
+    for root in os.getenv("PYTC_BENCH_CARDS", "").split(os.pathsep):
+        if not root:
+            continue
+        for path in sorted(Path(root).glob("*/card.yaml")):
+            name = path.parent.name
+            _check(name not in overrides, str(path), f"duplicate id {name}")
+            overrides[name] = path
+    paths.update(overrides)
     cards = {}
-    for root in roots:
-        for path in sorted(root.glob("*/card.yaml")):
-            try:
-                card = validate_card(yaml.safe_load(path.read_text(encoding="utf-8")))
-            except yaml.YAMLError as exc:
-                raise CardError(str(path), str(exc)) from exc
-            _check(card.id not in cards, str(path), f"duplicate id {card.id}")
-            _check(card.id == path.parent.name, str(path), "id must match directory")
-            cards[card.id] = card
+    for name, path in paths.items():
+        try:
+            raw = yaml.load(
+                path.read_text(encoding="utf-8"),
+                Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader),
+            )
+            card = validate_card(raw, card_dir=path.parent.resolve())
+        except yaml.YAMLError as exc:
+            raise CardError(str(path), str(exc)) from exc
+        _check(card.id == name, str(path), "id must match directory")
+        cards[card.id] = card
     return cards
 
 
