@@ -139,6 +139,25 @@ Rand error, precision and recall, VI in bits, and its split and merge terms.
 For comparison with the paper, use `vi_old`, the scikit-image 0.17.2 convention
 of multiplying VI by the foreground fraction `gt_fg_frac`.
 
+### Recorded EMNeuron result (2026-12-22)
+
+Adapted Rand error / VI in the paper's convention (`vi_old`) on the three `valid`
+volumes from sources outside the training data. Lower is better.
+
+| Volume | SegNeuron, [Table 2](https://papers.miccai.org/miccai-2024/paper/0518_paper.pdf) | PyTC, ABISS only | PyTC, ABISS + agglomeration |
+|---|---|---|---|
+| Harris | 0.1170 / 1.0221 | 0.0869 / 0.9371 | 0.0826 / 0.8145 |
+| Ionsem | 0.1022 / 0.8655 | 0.1174 / 1.0246 | 0.1086 / 0.9600 |
+| MicronsB | 0.1531 / 0.7719 | 0.0959 / 0.6050 | 0.0934 / 0.5591 |
+| Mean | 0.1241 / 0.8865 | 0.1001 / 0.8556 | 0.0949 / 0.7779 |
+
+The ABISS settings were fixed before scoring. The agglomeration was designed after
+examining errors on these volumes. Treat that column as a retrospective result.
+PyTC's own scorer produced these numbers. They have no pytc-bench receipt.
+
+The run used the [Retino2D-MedNeXt-L EMA weights](https://huggingface.co/pytc/tutorial/tree/0379195c0584c49f0183371cb55167acb6c4cad0/neuron_segneuron).
+Follow the [PyTC reproduction instructions](https://github.com/PytorchConnectomics/pytorch_connectomics/blob/5dab00232efdd3815e40003f9f0de4eb2f1a4a47/tutorials/neuron_segneuron/README.md).
+
 ## Zebrafinch j0126
 
 The 33 training pairs use real EM context padded by 4, 32 and 32 voxels per
@@ -233,6 +252,8 @@ On the challenge test volume (card v1, ZYX crop `[25:75, 97:928, 97:928]`),
 the XY E1 run recorded **0.027302 adapted Rand error**, 0.976999 precision
 and 0.968435 recall. The run was selected from several configurations
 compared on this test volume. Treat it as a retrospective result.
+For comparison, [Lee et al. (2017)](https://arxiv.org/abs/1706.00120) report
+0.02576 on the challenge leaderboard and list 0.05998 for human annotators.
 The `--split train` example above scores a different volume.
 
 The run used [MedNeXt-S EMA weights at step 16,000](https://huggingface.co/pytc/tutorial/tree/d30a3e9b212a59fc219bf2a72e727f0c48365a7c/neuron_snemi)
