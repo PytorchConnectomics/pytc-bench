@@ -85,10 +85,11 @@ def label_pair_counts(seg, gt):
                 (gt, seg),
                 flags=["external_loop", "buffered"],
                 buffersize=_COUNT_PIECE_VOXELS,
-                op_dtypes=[np.int64, np.int64],
-                casting="unsafe",
             ):
-                counts += np.bincount(truth * ny + pred, minlength=nx * ny)
+                # The bounds above guarantee that even uint64 inputs fit the signed key.
+                key = np.multiply(truth, ny, dtype=np.int64, casting="unsafe")
+                np.add(key, pred, out=key, dtype=np.int64, casting="unsafe")
+                counts += np.bincount(key, minlength=nx * ny)
             nz = np.flatnonzero(counts)
             return (
                 (nz // ny).astype(gt.dtype, copy=False),
