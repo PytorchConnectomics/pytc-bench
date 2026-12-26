@@ -42,6 +42,9 @@ VAL = {
 # neuron into 15 and 1043 (Donglai Wei, 2026-12-26). New in card version 2.
 VAL_MERGE = {"Harris": {1043: 15}}
 
+# Whole corrected labels, {volume: source name}. New in card version 3.
+VAL_LABEL = {"Ionsem": "Ionsem_label.h5"}
+
 
 def ignore_ids(source: str, vol: int) -> list[int]:
     if source in ("J0126-sbem", "Mira-scn"):
@@ -199,7 +202,17 @@ def _write(folder, image, label, source, stride=1):
     (folder / "meta.json").write_text(json.dumps(meta) + "\n")
 
 
-def _prepare_tree(root: Path, tmp_dir: Path, plan=PLAN, val=VAL):
+def _corrected_label(path, upstream):
+    with h5py.File(path) as f:
+        label = f["main"][()]
+    if label.dtype != np.int32 or label.shape != upstream.shape:
+        raise ValueError(f"{path}: {label.dtype}{label.shape} vs upstream {upstream.shape}")
+    if not np.array_equal(label > 0, upstream > 0):
+        raise ValueError(f"{path}: foreground differs from the upstream label")
+    return label
+
+
+def _prepare_tree(root: Path, tmp_dir: Path, plan=PLAN, val=VAL, corrected=None):
     import tifffile
 
     for source, (short, ratios, tiling) in plan.items():
@@ -232,6 +245,8 @@ def _prepare_tree(root: Path, tmp_dir: Path, plan=PLAN, val=VAL):
             if not (lab == old).any() or not (lab == new).any():
                 raise ValueError(f"{name}: label {old} or {new} is missing")
             lab[lab == old] = new
+        if corrected and name in corrected:
+            lab = _corrected_label(corrected[name], lab)
         _write(tmp_dir / name, raw, lab, name)
 
 
@@ -241,6 +256,7 @@ def prepare(sources: dict[str, Path], tmp_dir: Path) -> None:
     try:
         for name in ("labeled.rar", "valid.rar"):
             _extract(sources[name], root)
-        _prepare_tree(root, tmp_dir)
+        corrected = {volume: sources[name] for volume, name in VAL_LABEL.items()}
+        _prepare_tree(root, tmp_dir, corrected=corrected)
     finally:
         shutil.rmtree(root)

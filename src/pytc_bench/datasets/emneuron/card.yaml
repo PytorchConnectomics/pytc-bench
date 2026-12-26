@@ -2,7 +2,7 @@
 # SegNeuron Table 1 and section 3, run D mapping by labeled voxels (2026-12-20).
 # The CREMI-sstem resolution is inferred from FAFB by elimination. Counts differ.
 id: emneuron
-version: 2  # v2 merges Harris labels 1043 and 15, see prepare.VAL_MERGE
+version: 3  # v2 merged Harris labels 1043 and 15, v3 replaces the Ionsem label
 status: ready
 title: EMNeuron (SegNeuron)
 license: MIT
@@ -19,6 +19,11 @@ sources:
   sha256: a3f30ae39deb84488c8a9eafc0edfa539d4ea2628fe7e464a6636b83695fd3c2
   size: 593571609
   hf: {repo: yanchaoz/EMNeuron, repo_type: dataset, revision: 62df92b933550cc2a5d3849fe8543191c356f2d4, path: valid.rar}
+- name: Ionsem_label.h5
+  url: https://huggingface.co/datasets/pytc/tutorial/resolve/9b9c25a330a3c4dbc4c1da58e5634ffd70c874c4/emneuron/corrected/Ionsem_label.h5
+  sha256: 8c64ab46423562a5a3a260e2a667c67f6e437c894a663689a8d5f960144f708d
+  size: 1594391
+  hf: {repo: pytc/tutorial, repo_type: dataset, revision: 9b9c25a330a3c4dbc4c1da58e5634ffd70c874c4, path: emneuron/corrected/Ionsem_label.h5}
 prepare: pytc_bench.datasets.emneuron.prepare.prepare
 volumes:
   FAFB-1:
@@ -97,7 +102,7 @@ volumes:
         file: label.h5
         shape: [30, 1000, 1000]
         dtype: int32
-        array_sha256: f7814a0a6e36b2498cdc37cb3041a76e7de2ac209219585261721b15a78a74db
+        array_sha256: aa720dad43b7cb4d6ed6a695872e6ec491ef3ad44fa765e3e04d8aa7c3fd119e
     voxel_size_nm: {z: 20, y: 8, x: 8}
   Kstr:
     fields:
