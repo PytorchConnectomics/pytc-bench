@@ -60,10 +60,14 @@ def test_card():
         "mira_scn_v04_z1_c05",
         "mira_fish_v03_z1_c07",
     }
-    assert {s.name for s in card.sources} == {"labeled.rar", "valid.rar"}
+    revisions = {s.name: s.hf["revision"] for s in card.sources}
+    assert revisions == {
+        "labeled.rar": "62df92b933550cc2a5d3849fe8543191c356f2d4",
+        "valid.rar": "62df92b933550cc2a5d3849fe8543191c356f2d4",
+        "Ionsem_label.h5": "9b9c25a330a3c4dbc4c1da58e5634ffd70c874c4",
+    }
     for source in card.sources:
-        assert source.hf["revision"] == "62df92b933550cc2a5d3849fe8543191c356f2d4"
-        assert source.url.endswith(f"/resolve/{source.hf['revision']}/{source.name}")
+        assert source.url.endswith(f"/resolve/{source.hf['revision']}/{source.hf['path']}")
         assert len(source.sha256) == 64 and source.size > 0
 
 
@@ -121,6 +125,57 @@ def test_prepare_tree(tmp_path):
             with h5py.File(out / name / f"{field}.h5") as f:
                 assert f["main"].dtype == dtype and f["main"].compression == "lzf"
                 np.testing.assert_array_equal(f["main"][()], arr)
+
+
+def test_harris_label_merge(tmp_path):
+    tifffile = pytest.importorskip("tifffile")
+    raw = np.zeros((2, 2, 2), np.uint8)
+    lab = np.array([0, 15, 1043, 7, 1043, 15, 0, 1042], np.uint16).reshape(raw.shape)
+    for rel in ("OutofDistribution/Harris", "OutofDistribution/Ionsem"):
+        folder = tmp_path / "valid" / rel
+        folder.mkdir(parents=True)
+        tifffile.imwrite(folder / "raw.tif", raw, photometric="minisblack")
+        tifffile.imwrite(folder / "label.tif", lab, photometric="minisblack")
+    val = {name: em.VAL[name] for name in ("Harris", "Ionsem")}
+    em._prepare_tree(tmp_path, tmp_path / "out", {}, val)
+    merged = np.array([0, 15, 15, 7, 15, 15, 0, 1042]).reshape(raw.shape)
+    for name, expected in (("Harris", merged), ("Ionsem", lab)):
+        with h5py.File(tmp_path / "out" / name / "label.h5") as f:
+            np.testing.assert_array_equal(f["main"][()], expected)
+    tifffile.imwrite(
+        tmp_path / "valid/OutofDistribution/Harris/label.tif",
+        np.where(lab == 1043, 0, lab),
+        photometric="minisblack",
+    )
+    with pytest.raises(ValueError, match="1043"):
+        em._prepare_tree(tmp_path, tmp_path / "again", {}, {"Harris": em.VAL["Harris"]})
+
+
+def test_corrected_label(tmp_path):
+    tifffile = pytest.importorskip("tifffile")
+    raw = np.zeros((2, 2, 2), np.uint8)
+    lab = np.array([0, 1, 1, 2, 2, 3, 0, 3], np.uint16).reshape(raw.shape)
+    folder = tmp_path / "valid/OutofDistribution/Ionsem"
+    folder.mkdir(parents=True)
+    tifffile.imwrite(folder / "raw.tif", raw, photometric="minisblack")
+    tifffile.imwrite(folder / "label.tif", lab, photometric="minisblack")
+    fixed = np.where(lab == 3, 2, lab).astype(np.int32)
+    bad = {"moved": np.roll(fixed, 1), "cut": fixed[:1], "wide": fixed.astype(np.int64)}
+    for name, data in {"fixed": fixed, **bad}.items():
+        with h5py.File(tmp_path / f"{name}.h5", "w") as f:
+            f["main"] = data
+
+    def run(name):
+        out = tmp_path / f"out-{name}"
+        corrected = {"Ionsem": tmp_path / f"{name}.h5"}
+        em._prepare_tree(tmp_path, out, {}, {"Ionsem": em.VAL["Ionsem"]}, corrected)
+        with h5py.File(out / "Ionsem/label.h5") as f:
+            return f["main"][()]
+
+    np.testing.assert_array_equal(run("fixed"), fixed)
+    for name in bad:
+        with pytest.raises(ValueError, match="upstream"):
+            run(name)
 
 
 @pytest.mark.parametrize("labels", [[1.25, 3.0], [-1, 2], [2**31, 0]])
@@ -201,10 +256,16 @@ def test_extraction_checks(tmp_path, monkeypatch, kind):
 def test_cleanup(tmp_path, monkeypatch):
     calls = []
     monkeypatch.setattr(em, "_extract", lambda path, dest: calls.append((path, dest)))
-    monkeypatch.setattr(em, "_prepare_tree", lambda root, out: (out / "volume").mkdir())
-    sources = {name: Path(name) for name in ("labeled.rar", "valid.rar")}
+
+    def fake_tree(root, out, corrected):
+        assert corrected == {"Ionsem": Path("Ionsem_label.h5")}
+        (out / "volume").mkdir()
+
+    monkeypatch.setattr(em, "_prepare_tree", fake_tree)
+    archives = ("labeled.rar", "valid.rar")
+    sources = {name: Path(name) for name in (*archives, "Ionsem_label.h5")}
     em.prepare(sources, tmp_path)
-    assert calls == [(path, tmp_path / "_extract") for path in sources.values()]
+    assert calls == [(sources[name], tmp_path / "_extract") for name in archives]
     assert list(tmp_path.iterdir()) == [tmp_path / "volume"]
 
 
