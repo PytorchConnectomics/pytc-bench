@@ -38,6 +38,10 @@ VAL = {
     "MicronsB": "OutofDistribution/Microns[B]",
 }
 
+# Ground truth corrections, {id: id it belongs to}. Upstream splits one Harris
+# neuron into 15 and 1043 (Donglai Wei, 2026-12-26). New in card version 2.
+VAL_MERGE = {"Harris": {1043: 15}}
+
 
 def ignore_ids(source: str, vol: int) -> list[int]:
     if source in ("J0126-sbem", "Mira-scn"):
@@ -224,6 +228,10 @@ def _prepare_tree(root: Path, tmp_dir: Path, plan=PLAN, val=VAL):
         folder = root / "valid" / rel
         raw = tifffile.imread(folder / "raw.tif")
         lab = to_int32_labels(tifffile.imread(folder / "label.tif"), [])
+        for old, new in VAL_MERGE.get(name, {}).items():
+            if not (lab == old).any() or not (lab == new).any():
+                raise ValueError(f"{name}: label {old} or {new} is missing")
+            lab[lab == old] = new
         _write(tmp_dir / name, raw, lab, name)
 
 

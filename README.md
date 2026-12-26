@@ -126,6 +126,10 @@ FAFB in [SegNeuron Table 1](https://papers.miccai.org/miccai-2024/paper/0518_pap
 
 Once the card is ready, the following commands score the eight `valid` volumes
 (PyTC's `val` split) against the top-level distribution trees' `label.tif`.
+Card version 2 makes one correction. Upstream Harris splits one neuron into
+labels 15 and 1043, and preparation merges them. Harris scores and means from
+version 1, including SegNeuron's published ones, use the uncorrected label.
+Run `fetch` again after upgrading.
 
 ```sh
 pytc-bench fetch emneuron
@@ -154,6 +158,9 @@ volumes from sources outside the training data. Lower is better.
 The ABISS settings were fixed before scoring. The agglomeration was designed after
 examining errors on these volumes. Treat that column as a retrospective result.
 PyTC's own scorer produced these numbers. They have no pytc-bench receipt.
+All columns use the uncorrected Harris label (card version 1). With the version 2
+label, ABISS + agglomeration scores 0.0664 / 0.7849 on Harris and 0.0895 / 0.7680
+on average.
 
 The run used the [Retino2D-MedNeXt-L EMA weights](https://huggingface.co/pytc/tutorial/tree/0379195c0584c49f0183371cb55167acb6c4cad0/neuron_segneuron).
 Follow the [PyTC reproduction instructions](https://github.com/PytorchConnectomics/pytorch_connectomics/blob/5dab00232efdd3815e40003f9f0de4eb2f1a4a47/tutorials/neuron_segneuron/README.md).

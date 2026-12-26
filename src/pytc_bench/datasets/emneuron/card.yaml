@@ -2,7 +2,7 @@
 # SegNeuron Table 1 and section 3, run D mapping by labeled voxels (2026-12-20).
 # The CREMI-sstem resolution is inferred from FAFB by elimination. Counts differ.
 id: emneuron
-version: 1
+version: 2  # v2 merges Harris labels 1043 and 15, see prepare.VAL_MERGE
 status: ready
 title: EMNeuron (SegNeuron)
 license: MIT
@@ -84,7 +84,7 @@ volumes:
         file: label.h5
         shape: [101, 512, 512]
         dtype: int32
-        array_sha256: 5f8b7f6ed50b962b502af20eed68dd66b88fed778bd05f75746039217bbaffa5
+        array_sha256: ee05f264350533e186792c59cb72f215544df635a6799b65f10c0a5ff91feacf
     voxel_size_nm: {z: 50, y: 6, x: 6}
   Ionsem:
     fields:

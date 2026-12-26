@@ -123,6 +123,30 @@ def test_prepare_tree(tmp_path):
                 np.testing.assert_array_equal(f["main"][()], arr)
 
 
+def test_harris_label_merge(tmp_path):
+    tifffile = pytest.importorskip("tifffile")
+    raw = np.zeros((2, 2, 2), np.uint8)
+    lab = np.array([0, 15, 1043, 7, 1043, 15, 0, 1042], np.uint16).reshape(raw.shape)
+    for rel in ("OutofDistribution/Harris", "OutofDistribution/Ionsem"):
+        folder = tmp_path / "valid" / rel
+        folder.mkdir(parents=True)
+        tifffile.imwrite(folder / "raw.tif", raw, photometric="minisblack")
+        tifffile.imwrite(folder / "label.tif", lab, photometric="minisblack")
+    val = {name: em.VAL[name] for name in ("Harris", "Ionsem")}
+    em._prepare_tree(tmp_path, tmp_path / "out", {}, val)
+    merged = np.array([0, 15, 15, 7, 15, 15, 0, 1042]).reshape(raw.shape)
+    for name, expected in (("Harris", merged), ("Ionsem", lab)):
+        with h5py.File(tmp_path / "out" / name / "label.h5") as f:
+            np.testing.assert_array_equal(f["main"][()], expected)
+    tifffile.imwrite(
+        tmp_path / "valid/OutofDistribution/Harris/label.tif",
+        np.where(lab == 1043, 0, lab),
+        photometric="minisblack",
+    )
+    with pytest.raises(ValueError, match="1043"):
+        em._prepare_tree(tmp_path, tmp_path / "again", {}, {"Harris": em.VAL["Harris"]})
+
+
 @pytest.mark.parametrize("labels", [[1.25, 3.0], [-1, 2], [2**31, 0]])
 def test_bad_labels(labels):
     with pytest.raises(ValueError):
